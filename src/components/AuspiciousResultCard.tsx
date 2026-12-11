@@ -19,7 +19,8 @@ interface AuspiciousResultCardProps {
 
 export function AuspiciousResultCard({ result, matchedActivity, onPress }: AuspiciousResultCardProps) {
   const { colors } = useTheme();
-  const luckColor = result.tianShenType === '吉' ? colors.success : colors.muted;
+  // tianShenType is 黃道/黑道, never 吉; tianShenLuck is the 吉/凶 verdict (#54).
+  const luckColor = result.tianShenLuck === '吉' ? colors.success : colors.muted;
 
   const yiTop = result.yi.slice(0, 6);
   const a11yLabel = `${result.date.month}月${result.date.day}日 ${WEEKDAY_NAMES[result.weekDay]}, 農曆 ${result.lunarDate}`;
