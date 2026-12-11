@@ -3,20 +3,13 @@ import { View } from 'react-native';
 import Svg, { Circle, Line, Text as SvgText, G } from 'react-native-svg';
 import { useTheme } from '../context/ThemeContext';
 import { Fonts } from '../constants/typography';
+import { DIR_ANGLES } from '../constants/compass';
 
 interface CompassRoseProps {
-  /** keyed by 财神/喜神/福神/阳贵/阴贵 → cardinal name (e.g. "正北") */
+  /** keyed by 財神/喜神/福神/陽貴/陰貴 → cardinal name (e.g. "正北") */
   directions: Record<string, string>;
   size?: number;
 }
-
-const DIR_ANGLES: Record<string, number> = {
-  正北: 0, 北: 0, '東北': 45, 正東: 90, 東: 90,
-  '東南': 135, '正南': 180, 南: 180, '西南': 225,
-  '正西': 270, 西: 270, '西北': 315,
-  // simplified fallbacks
-  '东北': 45, '东南': 135, '正东': 90, '东': 90,
-};
 
 /** Editorial compass rose used by the Daily / Detail views. */
 export function CompassRose({ directions, size = 200 }: CompassRoseProps) {
