@@ -47,6 +47,11 @@ export {
   toTraditionalEventName,
 } from './data/traditionalNames';
 
+export {
+  TRADITIONAL_TEXT_CHARS,
+  toTraditionalText,
+} from './data/traditionalText';
+
 // Zod schemas (inferred types usable on both server and client)
 export {
   DeityKindSchema,

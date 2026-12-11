@@ -1,6 +1,7 @@
 import { Solar } from 'lunar-javascript';
 import { BaziError } from './errors';
 import { WUXING_OF_GAN, WUXING_OF_ZHI } from './tables';
+import { toTraditionalText as t } from '../data/traditionalText';
 import type {
   BirthProfile,
   BaziChart,
@@ -12,14 +13,15 @@ type Slot = 'Year' | 'Month' | 'Day' | 'Time';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function buildPillar(slot: Slot, ec: any): BaziPillar {
   // lunar-javascript exposes per-slot getters: getYearGan, getYearZhi, etc.
+  // Text names (十神, 十二長生, 納音) come back simplified; t() converts them (#51).
   const gan: string = ec[`get${slot}Gan`]();
   const zhi: string = ec[`get${slot}Zhi`]();
   const ganZhi: string = ec[`get${slot}`]();
-  const hideGan: string[] = ec[`get${slot}HideGan`]() ?? [];
-  const naYin: string = ec[`get${slot}NaYin`]();
-  const shiShenGan: string = ec[`get${slot}ShiShenGan`]();
-  const shiShenZhi: string[] = ec[`get${slot}ShiShenZhi`]() ?? [];
-  const diShi: string = ec[`get${slot}DiShi`]();
+  const hideGan: string[] = (ec[`get${slot}HideGan`]() ?? []).map(t);
+  const naYin: string = t(ec[`get${slot}NaYin`]());
+  const shiShenGan: string = t(ec[`get${slot}ShiShenGan`]());
+  const shiShenZhi: string[] = (ec[`get${slot}ShiShenZhi`]() ?? []).map(t);
+  const diShi: string = t(ec[`get${slot}DiShi`]());
   const wuXing = `${WUXING_OF_GAN[gan as keyof typeof WUXING_OF_GAN] ?? ''}${WUXING_OF_ZHI[zhi as keyof typeof WUXING_OF_ZHI] ?? ''}`;
 
   return { gan, zhi, ganZhi, wuXing, hideGan, naYin, shiShenGan, shiShenZhi, diShi };
@@ -115,7 +117,7 @@ export function computeBazi(profile: BirthProfile): BaziChart {
     dayMasterWuXing: WUXING_OF_GAN[day.gan as keyof typeof WUXING_OF_GAN] ?? '',
     wuXingCounts,
     daYun: hasTime && profile.gender ? buildDaYun(ec, profile.gender) : null,
-    taiYuan: taiYuanRaw ? taiYuanRaw : null,
-    mingGong: mingGongRaw ? mingGongRaw : null,
+    taiYuan: taiYuanRaw ? t(taiYuanRaw) : null,
+    mingGong: mingGongRaw ? t(mingGongRaw) : null,
   };
 }
