@@ -1,5 +1,8 @@
 export type ThemeColors = { [K in keyof typeof LightColors]: string };
 
+/** 風格: how the app looks. 通書 is the printed almanac page, 簡約 the plain one. */
+export type Style = 'tongshu' | 'simple';
+
 // Printed-almanac palette: warm paper, vermilion and black ink; the dark theme
 // is black lacquer with gold rules. `primary` is for text and icons; use
 // `stamp` / `onStamp` for filled red areas (the two differ in dark mode).
@@ -140,15 +143,124 @@ export const DarkColors: ThemeColors = {
   moonCrater: '#6b5a34',
 } as const;
 
+// 簡約: rice paper, ink and hairlines. The band takes the page colour, so the
+// screens both styles share get a plain header.
+const SimpleLightColors: ThemeColors = {
+  ...LightColors,
+  primary: '#a02617',
+  primaryLight: '#f4e6e0',
+  primarySoft: 'rgba(160,38,23,0.12)',
+  ji: '#3a4a5a',
+  accent: '#7d6430',
+
+  band: '#f6f3ec',
+  onBand: '#1a1816',
+  stamp: '#a02617',
+  onStamp: '#fffdf6',
+  jiStamp: '#3a4a5a',
+  onJiStamp: '#fffdf6',
+
+  frame: '#dcd4c4',
+  rule: '#dcd4c4',
+  ruleSoft: '#e8e1d2',
+
+  background: '#f6f3ec',
+  surface: '#fffdf6',
+  surfaceElevated: '#ffffff',
+  chip: '#f0ead8',
+  overlay: 'rgba(26,24,22,0.45)',
+
+  foreground: '#1a1816',
+  jiDark: '#1a1816',
+  subtleText: '#5a544c',
+  muted: '#6e675d',
+  mutedSoft: 'rgba(154,147,137,0.18)',
+  inkSoft: '#5a544c',
+
+  danger: '#a02617',
+  onPrimary: '#fffdf6',
+
+  divider: '#dcd4c4',
+  line: '#dcd4c4',
+  lineSoft: '#e8e1d2',
+  badgeBg: '#f0ead8',
+
+  festival: '#a02617',
+  festivalLight: '#f4e6e0',
+  jiShen: 'rgba(160,38,23,0.75)',
+
+  deityFo: '#7d6430',
+  deityPusa: '#a02617',
+
+  moonSurface: '#fffdf6',
+  moonShadow: '#1a1d2a',
+  moonShadowSecondary: '#d8cda8',
+};
+
+const SimpleDarkColors: ThemeColors = {
+  ...DarkColors,
+  primary: '#e07a64',
+  primaryLight: '#3a1f18',
+  primarySoft: 'rgba(212,99,77,0.18)',
+  ji: '#8fa3b8',
+  accent: '#c9a86a',
+
+  band: '#0e0d0b',
+  onBand: '#f0e9d9',
+  stamp: '#d4634d',
+  onStamp: '#0e0d0b',
+  jiStamp: '#8fa3b8',
+  onJiStamp: '#0e0d0b',
+
+  frame: '#2c2820',
+  rule: '#2c2820',
+  ruleSoft: '#1f1c16',
+
+  background: '#0e0d0b',
+  surface: '#16140f',
+  surfaceElevated: '#1f1c16',
+  chip: '#1f1b14',
+  overlay: 'rgba(0,0,0,0.6)',
+
+  foreground: '#f0e9d9',
+  jiDark: '#f0e9d9',
+  subtleText: '#a89f8a',
+  muted: '#8f826d',
+  mutedSoft: 'rgba(168,159,138,0.18)',
+  inkSoft: '#a89f8a',
+
+  danger: '#e07a64',
+  onPrimary: '#0e0d0b',
+
+  divider: '#2c2820',
+  line: '#2c2820',
+  lineSoft: '#1f1c16',
+  badgeBg: '#1f1b14',
+
+  festival: '#e07a64',
+  festivalLight: '#3a1f18',
+  jiShen: 'rgba(212,99,77,0.75)',
+
+  deityFo: '#c9a86a',
+  deityPusa: '#e07a64',
+
+  moonSurface: '#f4ecd8',
+};
+
+export function paletteFor(style: Style, isDark: boolean): ThemeColors {
+  if (style === 'simple') return isDark ? SimpleDarkColors : SimpleLightColors;
+  return isDark ? DarkColors : LightColors;
+}
+
 // Keep backwards-compatible export for any remaining static references
 export const Colors = LightColors;
 
 // Deity-kind helper
 export type DeityKind = 'fo' | 'pusa' | 'shen' | 'dao';
 export const DEITY_LABEL: Record<DeityKind, string> = {
-  fo: '佛诞',
-  pusa: '菩萨',
-  shen: '神诞',
+  fo: '佛誕',
+  pusa: '菩薩',
+  shen: '神誕',
   dao: '道',
 };
 export function deityColor(kind: DeityKind, colors: ThemeColors): string {

@@ -2,12 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Text as SvgText, G } from 'react-native-svg';
 import { useTheme } from '../context/ThemeContext';
-import { Fonts } from '../constants/typography';
+import { Fonts, type FontSet } from '../constants/typography';
 
 interface CompassRoseProps {
   /** keyed by 财神/喜神/福神/阳贵/阴贵 → cardinal name (e.g. "正北") */
   directions: Record<string, string>;
   size?: number;
+  fonts?: FontSet;
 }
 
 const DIR_ANGLES: Record<string, number> = {
@@ -19,7 +20,7 @@ const DIR_ANGLES: Record<string, number> = {
 };
 
 /** Editorial compass rose used by the Daily / Detail views. */
-export function CompassRose({ directions, size = 200 }: CompassRoseProps) {
+export function CompassRose({ directions, size = 200, fonts = Fonts }: CompassRoseProps) {
   const { colors } = useTheme();
   const cx = size / 2, cy = size / 2, r = size * 0.39;
   const items = Object.entries(directions);
@@ -61,7 +62,7 @@ export function CompassRose({ directions, size = 200 }: CompassRoseProps) {
               fontSize={11}
               fill={colors.muted}
               textAnchor="middle"
-              fontFamily={Fonts.bold}
+              fontFamily={fonts.bold}
             >
               {t as string}
             </SvgText>
@@ -82,7 +83,7 @@ export function CompassRose({ directions, size = 200 }: CompassRoseProps) {
                 fontSize={11}
                 fill={colors.onPrimary}
                 textAnchor="middle"
-                fontFamily={Fonts.bold}
+                fontFamily={fonts.bold}
               >
                 {name[0]}
               </SvgText>

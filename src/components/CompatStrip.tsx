@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useBirthProfile } from '../context/BirthProfileContext';
 import { computeCompat } from '@lunarcal/shared';
 import { getDayData } from '../utils/lunar';
-import { Typography } from '../constants/typography';
+import { Fonts, Typography, type FontSet } from '../constants/typography';
 import { PressableScale } from './PressableScale';
 import { Press } from '../constants/motion';
 
@@ -13,9 +13,11 @@ interface Props {
   targetSolarDate: string;     // 'YYYY-MM-DD'
   onPress?: () => void;
   compact?: boolean;
+  fonts?: FontSet;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
+export function CompatStrip({ targetSolarDate, onPress, compact, fonts = Fonts, style }: Props) {
   const { profile, userBazi, isLoading } = useBirthProfile();
   const { colors } = useTheme();
 
@@ -45,6 +47,7 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
         styles.container,
         { backgroundColor: colors.surface, borderColor: colors.rule },
         compact && styles.compact,
+        style,
       ]}
       accessibilityLabel={a11y}
       accessibilityRole="text"
@@ -62,7 +65,7 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
             />
           ))}
         </View>
-        <Text style={[styles.reason, { color: colors.foreground }]} numberOfLines={1}>
+        <Text style={[styles.reason, { fontFamily: fonts.regular, color: colors.foreground }]} numberOfLines={1}>
           {result.reasonText}
         </Text>
       </View>

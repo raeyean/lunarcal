@@ -1,19 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
-import Animated, {
-  Easing,
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
 import { useTheme } from '../context/ThemeContext';
 import { Fonts, Typography } from '../constants/typography';
 import { Spacing } from '../constants/spacing';
 import { Press } from '../constants/motion';
-import { useMotion } from '../hooks/useMotion';
 import { almanacColumns } from '../utils/almanacColumns';
 import { findUpcomingDeity, type DayData } from '../utils/lunar';
 import { meaningsFor, type ActivityMeaning } from '../data/activityMeanings';
@@ -22,6 +12,7 @@ import { BigNumeral } from './BigNumeral';
 import { CompassRose } from './CompassRose';
 import { CompatStrip } from './CompatStrip';
 import { DeityCard, UpcomingDeity } from './DeityCard';
+import { FloatingMoon } from './FloatingMoon';
 import { GlossarySheet, type GlossaryTermId } from './GlossarySheet';
 import { Moon } from './Moon';
 import { PressableScale } from './PressableScale';
@@ -46,48 +37,12 @@ interface AlmanacDayProps {
 
 const MAX_NUMERAL = 214;
 const MOON_SIZE = 40;
-const MOON_FLOAT_PX = 3;
-const MOON_FLOAT_HALF_CYCLE = 2100;
 const TABLE_MARGIN = 18;
 const YIJI_PADDING = 12;
 const YIJI_COLUMN = 31;
 const MAX_YIJI_COLUMNS = 3;
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-/** Gentle vertical float for the hero moon; static when reduced or not animating. */
-function FloatingMoon({ animate, children }: { animate: boolean; children: React.ReactNode }) {
-  const { reduced } = useMotion();
-  const y = useSharedValue(0);
-
-  useEffect(() => {
-    if (!animate || reduced) {
-      cancelAnimation(y);
-      y.set(0);
-      return;
-    }
-    // Ease out of rest instead of jumping: `animate` turns on when a swiped-in
-    // panel becomes the centre, in full view (#29).
-    y.set(withSequence(
-      withTiming(-MOON_FLOAT_PX, {
-        duration: MOON_FLOAT_HALF_CYCLE / 2,
-        easing: Easing.out(Easing.sin),
-      }),
-      withRepeat(
-        withTiming(MOON_FLOAT_PX, {
-          duration: MOON_FLOAT_HALF_CYCLE,
-          easing: Easing.inOut(Easing.sin),
-        }),
-        -1,
-        true,
-      ),
-    ));
-    return () => cancelAnimation(y);
-  }, [animate, reduced, y]);
-
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  return <Animated.View style={style}>{children}</Animated.View>;
-}
 
 /** 宜 or 忌 half of the table: seal, then vertical columns from the right. */
 function YiJiCell({ kind, items, maxColumns, last, onPress }: {

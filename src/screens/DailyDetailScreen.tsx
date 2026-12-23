@@ -7,6 +7,8 @@ import { AlmanacDay } from '../components/AlmanacDay';
 import { ApiDemoCard } from '../components/ApiDemoCard';
 import { RiseIn } from '../components/RiseIn';
 import { SwipePanel } from '../components/SwipePanel';
+import { SimpleDay } from '../components/simple/SimpleDay';
+import { SimpleHeader } from '../components/simple/SimpleHeader';
 import { useTheme } from '../context/ThemeContext';
 import { getDayData } from '../utils/lunar';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
@@ -25,7 +27,16 @@ interface DailyDetailScreenProps {
 
 const noop = () => {};
 const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+const DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const WEEKDAYS = ['日', ...DIGITS.slice(1, 7)];
 const MS_PER_DAY = 86_400_000;
+
+/** 十二月二十三日 星期三 */
+function getChineseDayTitle(month: number, day: number, weekDay: number) {
+  const tens = Math.floor(day / 10);
+  const dayCn = `${tens > 1 ? DIGITS[tens] : ''}${tens > 0 ? '十' : ''}${DIGITS[day % 10]}`;
+  return `${MONTHS[month - 1]}${dayCn}日 星期${WEEKDAYS[weekDay]}`;
+}
 
 function utcDay({ year, month, day }: YearMonthDay) {
   return Date.UTC(year, month - 1, day) / MS_PER_DAY;
@@ -111,28 +122,33 @@ function DayPanel({
     if (!isCenter) scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [isCenter]);
 
+  const { style } = useTheme();
+  const steps = {
+    prev: { onPress: onPrev, label: '前一日' },
+    next: { onPress: onNext, label: '後一日' },
+    swipeHint: isCenter,
+  };
+  const page = {
+    day: dayData,
+    onGoToday: isToday ? undefined : onGoToday,
+    animate: isCenter,
+    heldMoonPhase,
+  };
+
   return (
     <SwipePanel x={x} commit={commit} slot={slot} width={width} active={isCenter}>
-      <AlmanacBand
-        title={MONTHS[m - 1]}
-        left={`${dayData.ganzhi.year}年`}
-        right={String(y)}
-        prev={{ onPress: onPrev, label: '前一日' }}
-        next={{ onPress: onNext, label: '後一日' }}
-        swipeHint={isCenter}
-      />
+      {style === 'simple' ? (
+        <SimpleHeader title={getChineseDayTitle(m, d, dayData.solar.weekDay)} {...steps} />
+      ) : (
+        <AlmanacBand title={MONTHS[m - 1]} left={`${dayData.ganzhi.year}年`} right={String(y)} {...steps} />
+      )}
       <RiseIn style={styles.scrollView} animate={isCenter}>
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.content}
           alwaysBounceVertical={false}
         >
-          <AlmanacDay
-            day={dayData}
-            onGoToday={isToday ? undefined : onGoToday}
-            animate={isCenter}
-            heldMoonPhase={heldMoonPhase}
-          />
+          {style === 'simple' ? <SimpleDay {...page} /> : <AlmanacDay {...page} />}
           {__DEV__ && isCenter && (
             <ApiDemoCard
               year={y}
