@@ -71,7 +71,7 @@ export function DeityListModal({ visible, onClose }: DeityListModalProps) {
   }, [data]);
 
   return (
-    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent>
+    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.container}>
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={[styles.overlay, { backgroundColor: colors.overlay }]} />
