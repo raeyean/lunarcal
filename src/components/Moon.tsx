@@ -107,7 +107,8 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
   } else {
     const sx = cx, sy = cy - R;
     const ex = cx, ey = cy + R;
-    const semiSweep = waxing ? 0 : 1;
+    // Seen from the northern hemisphere: lit on the right while waxing.
+    const semiSweep = waxing ? 1 : 0;
     const ellipseSweep = waxing ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
     litPath = `M ${sx} ${sy} A ${R} ${R} 0 0 ${semiSweep} ${ex} ${ey} A ${ellipseRx} ${R} 0 0 ${ellipseSweep} ${sx} ${sy} Z`;
   }
@@ -121,7 +122,7 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
         </RadialGradient>
         <RadialGradient
           id={`light-${id}`}
-          cx={waxing ? '38%' : '62%'}
+          cx={waxing ? '62%' : '38%'}
           cy="42%"
           r="65%"
         >
