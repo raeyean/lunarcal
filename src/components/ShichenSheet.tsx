@@ -23,7 +23,7 @@ interface ShichenSheetProps {
   onClose: () => void;
 }
 
-const EXPLAIN = '十二時辰將一晝夜分為十二段，每段兩小時，由地支命名。古人據干支與當日值神判斷吉、凶、中三等，作擇時參考。';
+const EXPLAIN = '十二時辰將一晝夜分為十二段，每段兩小時，由地支命名。每個時辰有一位天神輪值，黃道六時為吉，黑道六時為凶，作擇時參考。';
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 export function ShichenSheet({ visible, shichen, onClose }: ShichenSheetProps) {
@@ -51,9 +51,9 @@ export function ShichenSheet({ visible, shichen, onClose }: ShichenSheetProps) {
   }, [visible]);
 
   const luckColor = (luck: ShichenSlot['luck']): string =>
-    luck === '吉' ? colors.primary : luck === '凶' ? colors.ji : colors.muted;
+    luck === '吉' ? colors.primary : colors.ji;
   const luckBg = (luck: ShichenSlot['luck']): string =>
-    luck === '吉' ? colors.primaryLight : luck === '凶' ? colors.badgeBg : colors.surface;
+    luck === '吉' ? colors.primaryLight : colors.badgeBg;
 
   return (
     <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent>

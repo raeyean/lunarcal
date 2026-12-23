@@ -6,6 +6,14 @@ declare module 'lunar-javascript' {
     JIE_QI: string[];
     FESTIVAL: Record<string, string>;
     OTHER_FESTIVAL: Record<string, string[]>;
+    /** The 12 天神 in duty order, from index 1. */
+    TIAN_SHEN: string[];
+    /** Day branch to the 天神 offset of its 子時. */
+    ZHI_TIAN_SHEN_OFFSET: Record<string, number>;
+    /** 天神 to 黄道 / 黑道. */
+    TIAN_SHEN_TYPE: Record<string, string>;
+    /** 黄道 / 黑道 to 吉 / 凶. */
+    TIAN_SHEN_TYPE_LUCK: Record<string, '吉' | '凶'>;
   };
 
   export class Solar {
@@ -55,7 +63,8 @@ declare module 'lunar-javascript' {
     getDayPositionFuDesc(): string;
     getDayPositionYangGuiDesc(): string;
     getDayPositionYinGuiDesc(): string;
-    getTimeGanZhi?(hour: number): string;
+    /** 13 entries: 00:00 子時, 丑 to 亥, then the 23:00 子時 of the next day. */
+    getTimes(): LunarTime[];
     getDayLu(): string;
     getYueXiang(): string;
     getLiuYao(): string;
@@ -64,6 +73,11 @@ declare module 'lunar-javascript' {
     getYear(): number;
     getSolar(): Solar;
     getEightChar(): EightChar;
+  }
+
+  export class LunarTime {
+    getGanZhi(): string;
+    getTianShenLuck(): string;
   }
 
   export class SolarMonth {
