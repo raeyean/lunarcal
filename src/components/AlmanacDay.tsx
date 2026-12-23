@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
@@ -7,15 +7,13 @@ import Animated, {
   useSharedValue,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useTheme } from '../context/ThemeContext';
-import { DigitBox, Fonts, Typography } from '../constants/typography';
+import { Fonts, Typography } from '../constants/typography';
 import { Spacing } from '../constants/spacing';
-import { Duration, Offset, Press, Stagger } from '../constants/motion';
+import { Press } from '../constants/motion';
 import { useMotion } from '../hooks/useMotion';
-import { usePanelEntrance } from '../hooks/usePanelEntrance';
 import { almanacColumns } from '../utils/almanacColumns';
 import { findUpcomingDeity, type DayData } from '../utils/lunar';
 import { meaningsFor, type ActivityMeaning } from '../data/activityMeanings';
@@ -27,7 +25,6 @@ import { DeityCard, UpcomingDeity } from './DeityCard';
 import { GlossarySheet, type GlossaryTermId } from './GlossarySheet';
 import { Moon } from './Moon';
 import { PressableScale } from './PressableScale';
-import { RiseIn } from './RiseIn';
 import { FRAME, RuledCell, RuledRow, RuledTable } from './Ruled';
 import { SEAL_SIZE, Seal } from './Seal';
 import { ShichenSheet } from './ShichenSheet';
@@ -39,18 +36,15 @@ interface AlmanacDayProps {
   /** Set when `day` isn't today. */
   onGoToday?: () => void;
   /**
-   * True for the centre panel: plays the plain entrance on mount and floats the
-   * moon. Off-screen prev/next panels mount static; they play the directional
-   * entrance when a swipe commit starts toward them (#29).
+   * True for the centre panel: floats the moon. The prev/next panels stay
+   * still; only their moon changes phase as they slide in (#29).
    */
   animate?: boolean;
-  /** Off-screen panels: the centre day's moon phase, shown until the entrance plays. */
+  /** Off-screen panels: the centre day's moon phase, shown until they slide in. */
   heldMoonPhase?: number;
 }
 
 const MAX_NUMERAL = 214;
-const META_DELAY = 40;
-const META_DURATION = 300;
 const MOON_SIZE = 40;
 const MOON_FLOAT_PX = 3;
 const MOON_FLOAT_HALF_CYCLE = 2100;
@@ -60,50 +54,6 @@ const YIJI_COLUMN = 31;
 const MAX_YIJI_COLUMNS = 3;
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-/**
- * Solar day numeral. Fades in on mount when `animate` (first open, tab
- * switch); rolls in from the swipe direction when a swipe commit starts toward
- * its panel (#23, #29).
- */
-function HeroNumeral({ value, size, animate }: { value: number; size: number; animate: boolean }) {
-  const { colors } = useTheme();
-  const { reduced, spring, timing } = useMotion();
-  const y = useSharedValue(0);
-  const opacity = useSharedValue(animate ? 0 : 1);
-  const rollTiming = useMemo(() => timing(Duration.heroRoll), [timing]);
-  const height = size * DigitBox.height;
-
-  useEffect(() => {
-    if (!animate) return;
-    opacity.set(withTiming(1, timing(META_DURATION)));
-    // Mount-only: later plays come from the swipe commit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const roll = useCallback((dir: -1 | 1) => {
-    'worklet';
-    if (reduced) return;
-    y.set(dir * Offset.heroRollFraction * height);
-    opacity.set(0);
-    y.set(withSpring(0, spring));
-    opacity.set(withTiming(1, rollTiming));
-  }, [reduced, spring, rollTiming, height, y, opacity]);
-  usePanelEntrance(roll);
-
-  const style = useAnimatedStyle(() => ({
-    opacity: opacity.get(),
-    transform: [{ translateY: y.get() }],
-  }));
-
-  return (
-    <View style={{ height, overflow: 'hidden' }}>
-      <Animated.View style={style}>
-        <BigNumeral value={value} size={size} color={colors.primary} />
-      </Animated.View>
-    </View>
-  );
-}
 
 /** Gentle vertical float for the hero moon; static when reduced or not animating. */
 function FloatingMoon({ animate, children }: { animate: boolean; children: React.ReactNode }) {
@@ -140,11 +90,10 @@ function FloatingMoon({ animate, children }: { animate: boolean; children: React
 }
 
 /** 宜 or 忌 half of the table: seal, then vertical columns from the right. */
-function YiJiCell({ kind, items, maxColumns, animate, last, onPress }: {
+function YiJiCell({ kind, items, maxColumns, last, onPress }: {
   kind: 'yi' | 'ji';
   items: string[];
   maxColumns: number;
-  animate: boolean;
   last?: boolean;
   onPress: () => void;
 }) {
@@ -169,18 +118,12 @@ function YiJiCell({ kind, items, maxColumns, animate, last, onPress }: {
           ) : null}
         </View>
         <View style={styles.columns}>
-          {columns.map((column, i) => (
-            <RiseIn
-              key={column.join()}
-              delay={Stagger.base + i * 2 * Stagger.list}
-              duration={Duration.listItem}
-              animate={animate}
-              style={styles.column}
-            >
+          {columns.map(column => (
+            <View key={column.join()} style={styles.column}>
               {column.map(item => (
                 <VerticalText key={item} text={item} textStyle={[styles.yijiChar, { color: colors.foreground }]} />
               ))}
-            </RiseIn>
+            </View>
           ))}
         </View>
       </PressableScale>
@@ -244,7 +187,7 @@ export function AlmanacDay({
           textStyle={[styles.sideChar, { color: colors.foreground }]}
           style={styles.side}
         />
-        <HeroNumeral value={solar.day} size={Math.min(width * 0.54, MAX_NUMERAL)} animate={animate} />
+        <BigNumeral value={solar.day} size={Math.min(width * 0.54, MAX_NUMERAL)} color={colors.primary} />
         <View style={[styles.side, styles.rightSide]}>
           <VerticalText
             text={`星期${WEEKDAYS[solar.weekDay]}`}
@@ -262,12 +205,12 @@ export function AlmanacDay({
         </View>
       </View>
 
-      <RiseIn delay={META_DELAY} duration={META_DURATION} animate={animate} style={styles.meta}>
+      <View style={styles.meta}>
         <Text style={[styles.metaText, { color: colors.subtleText }]}>
           {day.ganzhi.month}月　{day.ganzhi.day}日　{tongshu.zhiXing}日
         </Text>
         {onGoToday ? <TodayStamp onPress={onGoToday} style={styles.today} /> : null}
-      </RiseIn>
+      </View>
 
       <View style={styles.compat}>
         <CompatStrip targetSolarDate={isoDate} compact />
@@ -275,8 +218,8 @@ export function AlmanacDay({
 
       <RuledTable style={styles.table}>
         <RuledRow first style={styles.yijiRow}>
-          <YiJiCell kind="yi" items={day.yi} maxColumns={maxColumns} animate={animate} onPress={() => open('yi')} />
-          <YiJiCell kind="ji" items={day.ji} maxColumns={maxColumns} animate={animate} onPress={() => open('ji')} last />
+          <YiJiCell kind="yi" items={day.yi} maxColumns={maxColumns} onPress={() => open('yi')} />
+          <YiJiCell kind="ji" items={day.ji} maxColumns={maxColumns} onPress={() => open('ji')} last />
         </RuledRow>
 
         <RuledRow style={styles.row}>

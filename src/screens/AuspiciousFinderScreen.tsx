@@ -15,6 +15,7 @@ import { ZodiacPicker } from '../components/ZodiacPicker';
 import { AuspiciousResultCard } from '../components/AuspiciousResultCard';
 import { Button } from '../components/Button';
 import { PressableScale } from '../components/PressableScale';
+import { RiseIn } from '../components/RiseIn';
 import { RuledRow, RuledTable } from '../components/Ruled';
 import type { AuspiciousSearch } from '../hooks/useAuspiciousSearch';
 import { Spacing } from '../constants/spacing';
@@ -32,7 +33,9 @@ export function AuspiciousFinderScreen({ search, onSelectDate }: AuspiciousFinde
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AlmanacBand title="擇吉日" />
-      {search.searched ? <Results search={search} onSelectDate={onSelectDate} /> : <Form search={search} />}
+      <RiseIn style={styles.screen}>
+        {search.searched ? <Results search={search} onSelectDate={onSelectDate} /> : <Form search={search} />}
+      </RiseIn>
     </View>
   );
 }

@@ -1,67 +1,50 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
-import { Offset } from '../constants/motion';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Duration, Offset } from '../constants/motion';
 import { useMotion } from '../hooks/useMotion';
-import { usePanelEntrance } from '../hooks/usePanelEntrance';
+
+/** Not 0: the first frame would be blank, which reads as a flash on a tab switch. */
+const OPACITY_FROM = 0.4;
 
 interface RiseInProps {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** Delay before the rise starts, in ms. */
-  delay?: number;
-  /** Rise duration in ms (ease-out). */
-  duration: number;
-  /** Starting translateY in px. */
+  /** Rise duration in ms (ease-out). Defaults to the page entrance. */
+  duration?: number;
+  /** Starting translateY in px. Defaults to the page entrance. */
   offset?: number;
   /** Play on mount. False for off-screen swipe panels, which mount static. */
   animate?: boolean;
 }
 
 /**
- * Fades in and rises `offset` px to rest (issue #23). Plays on mount when
- * `animate`, and again when a swipe commit starts toward the `SwipePanel` it
- * sits in, so the rise runs during the slide (#29). Remount it (new `key`) to
- * replay outside a swipe panel. Instant when the OS Reduce Motion setting is on.
+ * Fades in and rises `offset` px to rest when it mounts. By default this is the
+ * entrance of a page's content, below its band: the band itself stays still, so
+ * switching tabs never blanks the screen. Remount it (new `key`) to replay.
+ * Instant when the OS Reduce Motion setting is on.
  */
 export function RiseIn({
   children,
   style,
-  delay = 0,
-  duration,
-  offset = Offset.panelY,
+  duration = Duration.tabIn,
+  offset = Offset.tabY,
   animate = true,
 }: RiseInProps) {
-  const { reduced, timing } = useMotion();
+  const { timing } = useMotion();
   const progress = useSharedValue(animate ? 0 : 1);
-  const config = useMemo(() => timing(duration), [timing, duration]);
 
   useEffect(() => {
-    if (!animate) return;
-    progress.set(withDelay(delay, withTiming(1, config)));
-    // Mount-only: later plays come from the swipe commit, or a remount.
+    if (animate) progress.set(withTiming(1, timing(duration)));
+    // Mount-only: `animate` also turns on when a swiped-in panel becomes the
+    // centre, which must not replay the entrance.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const play = useCallback(() => {
-    'worklet';
-    if (reduced) return;
-    progress.set(0);
-    progress.set(withDelay(delay, withTiming(1, config)));
-  }, [reduced, delay, config, progress]);
-  usePanelEntrance(play);
-
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: progress.get(),
+    opacity: OPACITY_FROM + (1 - OPACITY_FROM) * progress.get(),
     transform: [{ translateY: (1 - progress.get()) * offset }],
   }));
 
-  // Always an Animated.View: `animate` flips when a panel becomes the centre,
-  // and switching element types would remount the children.
   return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
 }

@@ -70,10 +70,12 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
     }
     const start = Date.now();
     const from = tRef.current;
-    const to = phase;
+    // The shorter way round the cycle: from just before 朔 to just after it must
+    // not run back through 望.
+    const delta = ((phase - from + 1.5) % 1) - 0.5;
     const tick = () => {
       const k = Math.min(1, (Date.now() - start) / Duration.moonPhase);
-      const next = from + (to - from) * easeOut(k);
+      const next = k < 1 ? (from + delta * easeOut(k) + 1) % 1 : phase;
       tRef.current = next;
       setT(next);
       rafRef.current = k < 1 ? requestAnimationFrame(tick) : null;

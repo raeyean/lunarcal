@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { Typography } from '../constants/typography';
-import { Duration } from '../constants/motion';
+import { Duration, Offset } from '../constants/motion';
 import { meaningsFor } from '../data/activityMeanings';
 import type { DayData } from '../utils/lunar';
 import { BigNumeral } from './BigNumeral';
@@ -29,6 +29,9 @@ export function DaySummary({ dayData, onGoToday }: DaySummaryProps) {
   const [term, setTerm] = useState<'yi' | 'ji'>('yi');
   const [open, setOpen] = useState(false);
   const { solar, lunar, ganzhi, clash } = dayData;
+  const date = `${solar.year}-${solar.month}-${solar.day}`;
+  // Rises when another day is selected, not together with the page's own entrance.
+  const [firstDate] = useState(date);
 
   const line = (kind: 'yi' | 'ji') => {
     const name = kind === 'yi' ? '宜' : '忌';
@@ -54,9 +57,11 @@ export function DaySummary({ dayData, onGoToday }: DaySummaryProps) {
   return (
     <View>
       <RiseIn
-        key={`${solar.year}-${solar.month}-${solar.day}`}
+        key={date}
         style={styles.row}
         duration={Duration.panelRise}
+        offset={Offset.panelY}
+        animate={date !== firstDate}
       >
         <View style={styles.numeral}>
           <BigNumeral value={solar.day} size={52} color={colors.primary} />

@@ -12,20 +12,14 @@ export const Duration = {
   tabIn: 320,
   /** Month/day commit slide, translateX +-64 -> 0 (spring). */
   swipeCommit: 420,
-  /** Snap back below swipe threshold (spring). */
-  swipeSnapBack: 360,
   /** Calendar cell selection pop, scale 0.55 -> 1 (spring). */
   cellPop: 380,
   /** Special-day burst (ease-out). */
   burst: 620,
   /** Bottom panel / meta rise, translateY 10 -> 0 (ease-out); range is 300-340. */
   panelRise: 320,
-  /** Daily hero numeral roll, +-60% translateY (spring). */
-  heroRoll: 460,
-  /** Per-item duration of the staggered list. */
-  listItem: 380,
-  /** Sheet open (spring). */
-  sheetOpen: 520,
+  /** Fade of one row in a sheet's list. */
+  listItem: 220,
   /** Sheet close (ease-in). */
   sheetClose: 260,
   /** Scrim fade in. */
@@ -40,14 +34,10 @@ export const Duration = {
 export const Stagger = {
   /** Initial delay before the first item. */
   base: 80,
-  /** Added delay per item (generic lists, e.g. 宜/忌). */
+  /** Added delay per item. */
   list: 45,
-  /** Initial delay before the first 五行/冲/煞/宿 stat cell (#23). */
-  statsBase: 220,
-  /** Step per stat cell. Tuned to 60 (not the generic 45) by #23. */
-  stats: 60,
-  /** Step for chips; same as list unless a ticket tunes it. */
-  chips: 45,
+  /** Items after this many appear together, so long lists aren't slow to read. */
+  maxItems: 5,
 } as const;
 
 /** Special-day burst geometry (#18). Duration is `Duration.burst`. */
@@ -75,8 +65,6 @@ export const Offset = {
   tabY: 8,
   panelY: 10,
   swipeX: 64,
-  /** Hero numeral roll, as a fraction of its height. */
-  heroRollFraction: 0.6,
   cellPopScaleFrom: 0.55,
 } as const;
 
@@ -87,11 +75,12 @@ export const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
 export const EASE_IN = Easing.bezier(0.4, 0, 1, 1);
 
 /**
- * `withSpring` config approximating the prototype's overshoot spring
- * (cubic-bezier(.34,1.56,.64,1)). See #18.
+ * `withSpring` config for sheets and swipe snap-back. Almost critically damped:
+ * these move whole pages, where a bounce in proportion to the distance is far
+ * too large (the prototype's spring threw a tall sheet about 97pt too high).
  */
 export const SPRING = {
-  damping: 14,
-  stiffness: 180,
+  damping: 30,
+  stiffness: 240,
   mass: 1,
 } as const;

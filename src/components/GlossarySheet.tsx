@@ -6,12 +6,12 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
-import Animated, { Easing, Keyframe, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { Typography, Fonts } from '../constants/typography';
 import { Spacing } from '../constants/spacing';
-import { Stagger, Offset, EASE_OUT } from '../constants/motion';
+import { Duration, Stagger } from '../constants/motion';
 import { IconButton } from './IconButton';
 import { AnimatedSheet } from './AnimatedSheet';
 import type { ActivityMeaning } from '../data/activityMeanings';
@@ -112,27 +112,11 @@ interface GlossarySheetProps {
   children?: React.ReactNode;
 }
 
-/** Term chip pop-in (#24): 360 ms, first chip after ~140 ms, then +55 ms per chip. */
-const CHIP_POP_MS = 360;
-const CHIP_FIRST_EXTRA_MS = 60;
-const CHIP_STEP_MS = 55;
-/** Overshoot easing approximating the prototype spring, cubic-bezier(.34,1.56,.64,1). */
-const POP_EASING = Easing.bezier(0.34, 1.56, 0.64, 1);
-
-// Keyframe.delay() mutates the instance, so each index gets its own (cached) keyframe.
-const chipPopCache: ReturnType<typeof makeChipPop>[] = [];
-function makeChipPop(index: number) {
-  return new Keyframe({
-    0: { opacity: 0, transform: [{ scale: Offset.cellPopScaleFrom }] },
-    40: { opacity: 1, easing: EASE_OUT },
-    100: { transform: [{ scale: 1 }], easing: POP_EASING },
-  })
-    .duration(CHIP_POP_MS)
-    .delay(Stagger.base + CHIP_FIRST_EXTRA_MS + index * CHIP_STEP_MS)
+/** Rows fade in one after another. No scaling: it cut off the text at the sheet's edge. */
+function rowFade(index: number) {
+  return FadeIn.duration(Duration.listItem)
+    .delay(Stagger.base + Math.min(index, Stagger.maxItems) * Stagger.list)
     .reduceMotion(ReduceMotion.System);
-}
-function chipPop(index: number) {
-  return (chipPopCache[index] ??= makeChipPop(index));
 }
 
 export function GlossarySheet({ visible, termId, items, onClose, children }: GlossarySheetProps) {
@@ -185,7 +169,7 @@ export function GlossarySheet({ visible, termId, items, onClose, children }: Glo
               {displayItems.map((item, idx) => (
                 <Animated.View
                   key={item.name}
-                  entering={chipPop(idx)}
+                  entering={rowFade(idx)}
                   style={[
                     styles.itemRow,
                     idx < displayItems.length - 1 && {

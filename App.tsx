@@ -1,6 +1,4 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import Animated, { ReduceMotion, withTiming, type EntryExitAnimationFunction } from 'react-native-reanimated';
-import { Duration, EASE_OUT, Offset } from './src/constants/motion';
 import { View, Text, StyleSheet, ActivityIndicator, AppState, Platform, AppStateStatus, useColorScheme } from 'react-native';
 
 // Cap accessibility text scaling so layouts don't break, while still respecting the OS setting.
@@ -153,11 +151,6 @@ function AppContent() {
     jumpTo(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }, [jumpTo]);
 
-  const isToday = (() => {
-    const now = new Date();
-    return year === now.getFullYear() && month === now.getMonth() + 1 && selectedDay === now.getDate();
-  })();
-
   const openDay = useCallback((y: number, m: number, d: number) => {
     jumpTo(y, m, d);
     changeTab('daily');
@@ -167,7 +160,8 @@ function AppContent() {
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ErrorBoundary>
-        <Animated.View key={activeTab} entering={tabEntering} style={{ flex: 1 }}>
+        {/* Each screen fades in its own content; the band stays still. */}
+        <View style={styles.screen}>
         {activeTab === 'calendar' ? (
           <CalendarScreen
             key={jumpId}
@@ -177,7 +171,7 @@ function AppContent() {
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}
             onSelectDay={setSelectedDay}
-            onGoToday={isToday ? undefined : handleGoToday}
+            onGoToday={handleGoToday}
           />
         ) : activeTab === 'finder' ? (
           <AuspiciousFinderScreen search={auspiciousSearch} onSelectDate={openDay} />
@@ -194,7 +188,7 @@ function AppContent() {
             onGoToday={handleGoToday}
           />
         )}
-        </Animated.View>
+        </View>
       </ErrorBoundary>
       <BottomTabBar active={activeTab} onChange={changeTab} />
       <SettingsModal
@@ -210,18 +204,6 @@ function AppContent() {
     </SafeAreaView>
   );
 }
-
-const tabEntering: EntryExitAnimationFunction = () => {
-  'worklet';
-  const config = { duration: Duration.tabIn, easing: EASE_OUT, reduceMotion: ReduceMotion.System };
-  return {
-    initialValues: { opacity: 0, transform: [{ translateY: Offset.tabY }] },
-    animations: {
-      opacity: withTiming(1, config),
-      transform: [{ translateY: withTiming(0, config) }],
-    },
-  };
-};
 
 export default function App() {
   const systemScheme = useColorScheme();
@@ -254,6 +236,9 @@ export default function App() {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+  },
+  screen: {
     flex: 1,
   },
   loadingContainer: {

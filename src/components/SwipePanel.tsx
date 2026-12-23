@@ -20,16 +20,13 @@ interface SwipePanelProps {
  * layout box (`marginRight: -width` stacks them at x = 0) and is placed purely
  * by `translateX = slot * width + x`. A panel's slot never changes while it is
  * mounted, so when the parent swaps the centre date nothing moves: the row
- * offset already matches, and the incoming panel stays mounted with its
- * entrance animations still running.
+ * offset already matches, and the incoming panel stays mounted with its moon
+ * still changing phase.
  *
- * Off-centre panels stay hidden while the user drags: a neighbour only becomes
- * visible once a commit targets it, at the moment its entrance starts, so the
- * user never sees its content static and then blank out and replay.
+ * Neighbours are drawn all the time, so a drag shows the page it leads to.
  */
 export function SwipePanel({ x, commit, slot, width, active, children }: SwipePanelProps) {
   const style = useAnimatedStyle(() => ({
-    opacity: active || commit.get().slot === slot ? 1 : 0,
     transform: [{ translateX: slot * width + x.get() }],
   }));
   const entrance = useMemo(() => ({ commit, slot }), [commit, slot]);

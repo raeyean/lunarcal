@@ -8,11 +8,12 @@ import { TAB_BAR_HEIGHT } from '../components/BottomTabBar';
 import { CalendarGrid } from '../components/CalendarGrid';
 import { DAY_SUMMARY_HEIGHT, DaySummary } from '../components/DaySummary';
 import { MONTH_EVENTS_HEIGHT, MonthEvents } from '../components/MonthEvents';
+import { RiseIn } from '../components/RiseIn';
 import { FRAME, RuledRow } from '../components/Ruled';
 import { SwipePanel } from '../components/SwipePanel';
 import { WEEK_HEADER_HEIGHT, WeekHeader } from '../components/WeekHeader';
 import { useTheme } from '../context/ThemeContext';
-import { getMonthDays, getChineseMonthName, getDayData } from '../utils/lunar';
+import { getMonthDays, getChineseMonthName, getDayData, type DayData } from '../utils/lunar';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { getPrevMonth, getNextMonth } from '../utils/dateHelpers';
 import { Spacing } from '../constants/spacing';
@@ -33,11 +34,25 @@ interface CalendarScreenProps {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onSelectDay: (day: number) => void;
-  /** Set when the selected day isn't today. */
-  onGoToday?: () => void;
+  onGoToday: () => void;
 }
 
 const noop = () => {};
+
+interface MonthPage {
+  year: number;
+  month: number;
+  weeks: DayData[][];
+}
+
+function monthPage({ year, month }: { year: number; month: number }): MonthPage {
+  return { year, month, weeks: getMonthDays(year, month) };
+}
+
+function isToday(year: number, month: number, day: number) {
+  const now = new Date();
+  return year === now.getFullYear() && month === now.getMonth() + 1 && day === now.getDate();
+}
 
 export function CalendarScreen({
   year, month, selectedDay,
@@ -49,8 +64,7 @@ export function CalendarScreen({
   const gridHeight = Math.min(Math.max(height - insets.top - insets.bottom - CHROME, MIN_GRID), MAX_GRID);
 
   // Panels are placed by slot: months from the month the screen mounted with.
-  // The screen isn't remounted on a month step, so the incoming panel keeps
-  // its title rise running across the swap (#29).
+  // The screen isn't remounted on a month step (#29).
   const [anchor] = useState(() => year * 12 + month);
   const slot = year * 12 + month - anchor;
   const { gesture, x, commit, triggerPrev, triggerNext, screenWidth } = useSwipeGesture({
@@ -59,46 +73,24 @@ export function CalendarScreen({
     slot,
   });
 
-  const { year: prevYear, month: prevMonth } = getPrevMonth(year, month);
-  const { year: nextYear, month: nextMonth } = getNextMonth(year, month);
+  const pages = useMemo(
+    () => [getPrevMonth(year, month), { year, month }, getNextMonth(year, month)].map(monthPage),
+    [year, month],
+  );
 
-  const selectedDayData = useMemo(() => getDayData(year, month, selectedDay, month), [year, month, selectedDay]);
-  const weeks = useMemo(() => getMonthDays(year, month), [year, month]);
-
-  // Neighbours preselect day 1, which is where a month step lands, so the
-  // selection doesn't change (and pop) after the swap.
-  const renderMonthPanel = (y: number, m: number, sd: number, panelSlot: number) => {
-    const isCenter = panelSlot === slot;
-
-    return (
-      <SwipePanel
-        key={`${y}-${m}`}
-        x={x}
-        commit={commit}
-        slot={panelSlot}
-        width={screenWidth}
-        active={isCenter}
-      >
-        <AlmanacBand
-          title={getChineseMonthName(y, m)}
-          prev={{ onPress: isCenter ? triggerPrev : noop, label: '上一月' }}
-          next={{ onPress: isCenter ? triggerNext : noop, label: '下一月' }}
-          animate={isCenter}
-        />
-        <View style={[styles.grid, { borderColor: colors.frame }]}>
-          <WeekHeader />
-          <CalendarGrid
-            weeks={isCenter ? weeks : getMonthDays(y, m)}
-            selectedDay={sd}
-            onSelectDay={isCenter ? onSelectDay : noop}
-            year={y}
-            month={m}
-            height={gridHeight}
-          />
-        </View>
-      </SwipePanel>
-    );
-  };
+  // Neighbours preselect day 1, which is where a month step lands, so nothing
+  // changes after the swap.
+  const panels = pages.map((page, i) => {
+    const isCenter = i === 1;
+    return {
+      ...page,
+      key: `${page.year}-${page.month}`,
+      isCenter,
+      day: isCenter ? selectedDay : 1,
+      onSelectDay: isCenter ? onSelectDay : noop,
+      swipe: { x, commit, slot: slot + i - 1, width: screenWidth, active: isCenter },
+    };
+  });
 
   return (
     <ScrollView
@@ -109,27 +101,62 @@ export function CalendarScreen({
       <View style={styles.swipeArea}>
         <GestureDetector gesture={gesture}>
           <Animated.View style={[styles.panelRow, { width: screenWidth }]}>
-            {renderMonthPanel(prevYear, prevMonth, 1, slot - 1)}
-            {renderMonthPanel(year, month, selectedDay, slot)}
-            {renderMonthPanel(nextYear, nextMonth, 1, slot + 1)}
+            {panels.map(({ key, swipe, isCenter, ...p }) => (
+              <SwipePanel key={key} {...swipe}>
+                <AlmanacBand
+                  title={getChineseMonthName(p.year, p.month)}
+                  prev={{ onPress: isCenter ? triggerPrev : noop, label: '上一月' }}
+                  next={{ onPress: isCenter ? triggerNext : noop, label: '下一月' }}
+                  swipeHint={isCenter}
+                />
+                <RiseIn style={[styles.grid, { borderColor: colors.frame }]} animate={isCenter}>
+                  <WeekHeader />
+                  <CalendarGrid
+                    weeks={p.weeks}
+                    selectedDay={p.day}
+                    onSelectDay={p.onSelectDay}
+                    year={p.year}
+                    month={p.month}
+                    height={gridHeight}
+                  />
+                </RiseIn>
+              </SwipePanel>
+            ))}
           </Animated.View>
         </GestureDetector>
       </View>
-      {/* Continues the grid's frame, but stays put while months slide. */}
-      <View style={[styles.details, { borderColor: colors.frame }]}>
-        <DaySummary dayData={selectedDayData} onGoToday={onGoToday} />
-        <RuledRow>
-          {/* Keyed per month so its scroll resets. */}
-          <MonthEvents
-            key={`${year}-${month}`}
-            weeks={weeks}
-            width={screenWidth - 2 * MARGIN - 2 * FRAME}
-            onSelectDay={onSelectDay}
-          />
-        </RuledRow>
+      {/* Continues each month's frame and slides with it. Outside the gesture, so
+          the events row can scroll sideways. */}
+      <View style={styles.swipeArea}>
+        <View style={[styles.panelRow, { width: screenWidth }]}>
+          {panels.map(({ key, swipe, isCenter, ...p }) => (
+            <SwipePanel key={key} {...swipe}>
+              <RiseIn style={[styles.details, { borderColor: colors.frame }]} animate={isCenter}>
+                <SelectedDay year={p.year} month={p.month} day={p.day} onGoToday={onGoToday} />
+                <RuledRow>
+                  <MonthEvents
+                    weeks={p.weeks}
+                    width={screenWidth - 2 * MARGIN - 2 * FRAME}
+                    onSelectDay={p.onSelectDay}
+                  />
+                </RuledRow>
+              </RiseIn>
+            </SwipePanel>
+          ))}
+        </View>
       </View>
     </ScrollView>
   );
+}
+
+function SelectedDay({ year, month, day, onGoToday }: {
+  year: number;
+  month: number;
+  day: number;
+  onGoToday: () => void;
+}) {
+  const dayData = useMemo(() => getDayData(year, month, day, month), [year, month, day]);
+  return <DaySummary dayData={dayData} onGoToday={isToday(year, month, day) ? undefined : onGoToday} />;
 }
 
 const styles = StyleSheet.create({

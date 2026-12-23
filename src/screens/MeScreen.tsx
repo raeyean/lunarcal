@@ -8,6 +8,7 @@ import { AlmanacBand } from '../components/AlmanacBand';
 import { BaziChart } from '../components/BaziChart';
 import { CompatStrip } from '../components/CompatStrip';
 import { ProfileForm } from '../components/ProfileForm';
+import { RiseIn } from '../components/RiseIn';
 import { SavedDateRow } from '../components/SavedDateRow';
 import { SavedDateForm } from '../components/SavedDateForm';
 import type { SavedDate } from '@lunarcal/shared';
@@ -95,7 +96,7 @@ export function MeScreen({ onNavigateToDate, onOpenSettings }: Props) {
     return (
       <View style={screen}>
         {band}
-        <View style={styles.empty}>
+        <RiseIn style={styles.empty}>
           <Text style={[Typography.cardTitle, { color: colors.foreground }]}>
             {broken ? '個人資料異常' : '無個人資料'}
           </Text>
@@ -107,7 +108,7 @@ export function MeScreen({ onNavigateToDate, onOpenSettings }: Props) {
             onPress={() => setProfileFormVisible(true)}
             style={styles.cta}
           />
-        </View>
+        </RiseIn>
         {form}
       </View>
     );
@@ -118,75 +119,77 @@ export function MeScreen({ onNavigateToDate, onOpenSettings }: Props) {
   return (
     <View style={screen}>
       {band}
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <View style={styles.heroText}>
-            <Text style={[Typography.body, { color: colors.muted }]}>
-              {userBazi.source.solarDate.split('-')[0]}　{userBazi.year.ganZhi}年　屬{ZODIAC_MAP[userBazi.year.zhi] ?? '?'}
-            </Text>
-            <Text style={[Typography.headingLG, { color: colors.primary }]}>
-              日主 {userBazi.dayMaster}{userBazi.dayMasterWuXing}
-            </Text>
+      <RiseIn style={styles.screen}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.hero}>
+            <View style={styles.heroText}>
+              <Text style={[Typography.body, { color: colors.muted }]}>
+                {userBazi.source.solarDate.split('-')[0]}　{userBazi.year.ganZhi}年　屬{ZODIAC_MAP[userBazi.year.zhi] ?? '?'}
+              </Text>
+              <Text style={[Typography.headingLG, { color: colors.primary }]}>
+                日主 {userBazi.dayMaster}{userBazi.dayMasterWuXing}
+              </Text>
+            </View>
+            <IconButton
+              onPress={() => setProfileFormVisible(true)}
+              accessibilityLabel="編輯個人資料"
+              variant="ghost"
+            >
+              <Ionicons name="pencil-outline" size={18} color={colors.muted} />
+            </IconButton>
           </View>
-          <IconButton
-            onPress={() => setProfileFormVisible(true)}
-            accessibilityLabel="編輯個人資料"
-            variant="ghost"
-          >
-            <Ionicons name="pencil-outline" size={18} color={colors.muted} />
-          </IconButton>
-        </View>
 
-        <Text style={sectionLabel}>八字四柱</Text>
-        <BaziChart bazi={userBazi} />
+          <Text style={sectionLabel}>八字四柱</Text>
+          <BaziChart bazi={userBazi} />
 
-        <Text style={sectionLabel}>今日對你</Text>
-        <CompatStrip
-          targetSolarDate={todaySolarDate()}
-          compact
-          onPress={() => {
-            const d = new Date();
-            onNavigateToDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
-          }}
-        />
+          <Text style={sectionLabel}>今日對你</Text>
+          <CompatStrip
+            targetSolarDate={todaySolarDate()}
+            compact
+            onPress={() => {
+              const d = new Date();
+              onNavigateToDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+            }}
+          />
 
-        <View style={styles.savedHeader}>
-          <Text style={sectionLabel}>已存日子</Text>
-          <PressableScale
-            onPress={() => setAdding(true)}
-            style={[styles.addBtn, { backgroundColor: colors.stamp }]}
-            accessibilityLabel="新增日子"
-            accessibilityRole="button"
-            hitSlop={6}
-          >
-            <Ionicons name="add" size={18} color={colors.onStamp} />
-            <Text style={[Typography.bodyMedium, { color: colors.onStamp }]}>新增</Text>
+          <View style={styles.savedHeader}>
+            <Text style={sectionLabel}>已存日子</Text>
+            <PressableScale
+              onPress={() => setAdding(true)}
+              style={[styles.addBtn, { backgroundColor: colors.stamp }]}
+              accessibilityLabel="新增日子"
+              accessibilityRole="button"
+              hitSlop={6}
+            >
+              <Ionicons name="add" size={18} color={colors.onStamp} />
+              <Text style={[Typography.bodyMedium, { color: colors.onStamp }]}>新增</Text>
+            </PressableScale>
+          </View>
+          {savedDates.length === 0 ? (
+            <Text style={[Typography.body, { color: colors.muted }]}>尚未新增日子</Text>
+          ) : (
+            savedDates.map((d) => (
+              <SavedDateRow
+                key={d.id}
+                item={d}
+                onPress={() => {
+                  const [y, m, dd] = d.solarDate.split('-').map(Number);
+                  onNavigateToDate(y, m, dd);
+                }}
+                onEdit={() => setEditingSaved(d)}
+                onDelete={() => removeSavedDate(d.id)}
+              />
+            ))
+          )}
+
+          <Text style={[Typography.subtitle, styles.disclaimer, { color: colors.muted }]}>
+            日柱對比僅作日常參考，{'\n'}非完整命理分析。
+          </Text>
+          <PressableScale onPress={handleClearProfile} style={styles.clearBtn} accessibilityRole="button">
+            <Text style={[Typography.bodyMedium, { color: colors.primary }]}>清除個人資料</Text>
           </PressableScale>
-        </View>
-        {savedDates.length === 0 ? (
-          <Text style={[Typography.body, { color: colors.muted }]}>尚未新增日子</Text>
-        ) : (
-          savedDates.map((d) => (
-            <SavedDateRow
-              key={d.id}
-              item={d}
-              onPress={() => {
-                const [y, m, dd] = d.solarDate.split('-').map(Number);
-                onNavigateToDate(y, m, dd);
-              }}
-              onEdit={() => setEditingSaved(d)}
-              onDelete={() => removeSavedDate(d.id)}
-            />
-          ))
-        )}
-
-        <Text style={[Typography.subtitle, styles.disclaimer, { color: colors.muted }]}>
-          日柱對比僅作日常參考，{'\n'}非完整命理分析。
-        </Text>
-        <PressableScale onPress={handleClearProfile} style={styles.clearBtn} accessibilityRole="button">
-          <Text style={[Typography.bodyMedium, { color: colors.primary }]}>清除個人資料</Text>
-        </PressableScale>
-      </ScrollView>
+        </ScrollView>
+      </RiseIn>
 
       {form}
       <SavedDateForm

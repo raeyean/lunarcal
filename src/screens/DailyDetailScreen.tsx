@@ -5,6 +5,7 @@ import Animated, { type SharedValue } from 'react-native-reanimated';
 import { AlmanacBand } from '../components/AlmanacBand';
 import { AlmanacDay } from '../components/AlmanacDay';
 import { ApiDemoCard } from '../components/ApiDemoCard';
+import { RiseIn } from '../components/RiseIn';
 import { SwipePanel } from '../components/SwipePanel';
 import { useTheme } from '../context/ThemeContext';
 import { getDayData } from '../utils/lunar';
@@ -33,8 +34,7 @@ function utcDay({ year, month, day }: YearMonthDay) {
 /**
  * Prev / current / next day panels. The screen is not remounted on a day step
  * (#29): panels are keyed by date and placed by a slot (days from the date the
- * screen mounted with), so the incoming panel keeps running its entrance
- * across the swap.
+ * screen mounted with), so the incoming panel stays mounted across the swap.
  */
 export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGoToday }: DailyDetailScreenProps) {
   const { colors } = useTheme();
@@ -119,30 +119,31 @@ function DayPanel({
         right={String(y)}
         prev={{ onPress: onPrev, label: '前一日' }}
         next={{ onPress: onNext, label: '後一日' }}
-        animate={isCenter}
+        swipeHint={isCenter}
       />
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
-        alwaysBounceVertical={false}
-      >
-        <AlmanacDay
-          day={dayData}
-          onGoToday={isToday ? undefined : onGoToday}
-          animate={isCenter}
-          heldMoonPhase={heldMoonPhase}
-        />
-        {__DEV__ && isCenter && (
-          <ApiDemoCard
-            year={y}
-            month={m}
-            day={d}
-            lunarMonth={dayData.lunar.monthNum}
-            lunarDay={dayData.lunar.dayNum}
+      <RiseIn style={styles.scrollView} animate={isCenter}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          alwaysBounceVertical={false}
+        >
+          <AlmanacDay
+            day={dayData}
+            onGoToday={isToday ? undefined : onGoToday}
+            animate={isCenter}
+            heldMoonPhase={heldMoonPhase}
           />
-        )}
-      </ScrollView>
+          {__DEV__ && isCenter && (
+            <ApiDemoCard
+              year={y}
+              month={m}
+              day={d}
+              lunarMonth={dayData.lunar.monthNum}
+              lunarDay={dayData.lunar.dayNum}
+            />
+          )}
+        </ScrollView>
+      </RiseIn>
     </SwipePanel>
   );
 }
