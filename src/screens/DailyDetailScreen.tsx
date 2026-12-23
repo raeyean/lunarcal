@@ -20,8 +20,6 @@ interface DailyDetailScreenProps {
   onPrevDay: () => void;
   onNextDay: () => void;
   onGoToday: () => void;
-  openGlossaryTerm?: 'yi' | 'ji' | null;
-  onGlossaryOpened?: () => void;
 }
 
 const noop = () => {};
@@ -38,7 +36,7 @@ function utcDay({ year, month, day }: YearMonthDay) {
  * screen mounted with), so the incoming panel keeps running its entrance
  * across the swap.
  */
-export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGoToday, openGlossaryTerm, onGlossaryOpened }: DailyDetailScreenProps) {
+export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGoToday }: DailyDetailScreenProps) {
   const { colors } = useTheme();
   const [anchor] = useState(() => utcDay({ year, month, day }));
   const slot = Math.round(utcDay({ year, month, day }) - anchor);
@@ -67,8 +65,6 @@ export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGo
         onPrev={isCenter ? triggerPrev : noop}
         onNext={isCenter ? triggerNext : noop}
         onGoToday={onGoToday}
-        openGlossaryTerm={isCenter ? openGlossaryTerm : null}
-        onGlossaryOpened={isCenter ? onGlossaryOpened : undefined}
       />
     );
   };
@@ -97,13 +93,11 @@ interface DayPanelProps {
   onPrev: () => void;
   onNext: () => void;
   onGoToday: () => void;
-  openGlossaryTerm?: 'yi' | 'ji' | null;
-  onGlossaryOpened?: () => void;
 }
 
 function DayPanel({
   date, slot, isCenter, x, commit, width, heldMoonPhase,
-  onPrev, onNext, onGoToday, openGlossaryTerm, onGlossaryOpened,
+  onPrev, onNext, onGoToday,
 }: DayPanelProps) {
   const { year: y, month: m, day: d } = date;
   const dayData = useMemo(() => getDayData(y, m, d), [y, m, d]);
@@ -138,8 +132,6 @@ function DayPanel({
           onGoToday={isToday ? undefined : onGoToday}
           animate={isCenter}
           heldMoonPhase={heldMoonPhase}
-          openGlossaryTerm={openGlossaryTerm}
-          onGlossaryOpened={onGlossaryOpened}
         />
         {__DEV__ && isCenter && (
           <ApiDemoCard

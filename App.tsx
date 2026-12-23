@@ -28,8 +28,6 @@ import { SettingsModal } from './src/components/SettingsModal';
 import { getZodiac } from './src/utils/zodiacStorage';
 import { syncZodiacToWatch } from './modules/watch-sync';
 import { DeityListModal } from './src/components/DeityListModal';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { TodayWidget } from './src/components/TodayWidget';
 import { AuspiciousFinderScreen } from './src/screens/AuspiciousFinderScreen';
 import { MeScreen } from './src/screens/MeScreen';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
@@ -47,10 +45,8 @@ function AppContent() {
   const [selectedDay, setSelectedDay] = useState(today.getDate());
   const [activeTab, setActiveTab] = useState<TabKey>('daily');
   const [settingsVisible, setSettingsVisible] = useState(false);
-  const [showWidget, setShowWidget] = useState(false);
   const auspiciousSearch = useAuspiciousSearch();
   const [deityListVisible, setDeityListVisible] = useState(false);
-  const [pendingGlossary, setPendingGlossary] = useState<'yi' | 'ji' | null>(null);
   // Bumped by direct date jumps (今天, finder, 我的), never by prev/next steps.
   // The calendar and daily screens are keyed by it: a step keeps them mounted
   // so the swiped-in panel's entrance runs on across the swap; a jump remounts
@@ -64,30 +60,6 @@ function AppContent() {
     setMonth(m);
     setSelectedDay(d);
     setJumpId(id => id + 1);
-  }, []);
-
-  useEffect(() => {
-    AsyncStorage.getItem('todayWidgetDismissedDate')
-      .then(val => {
-        const todayStr = new Date().toISOString().split('T')[0];
-        setShowWidget(val !== todayStr);
-      })
-      .catch(err => {
-        console.warn('Failed to load widget dismiss state:', err);
-        setShowWidget(true);
-      });
-  }, []);
-
-  const handleWidgetDismiss = useCallback(() => {
-    setShowWidget(false);
-  }, []);
-
-  const handleWidgetDismissToday = useCallback(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
-    AsyncStorage.setItem('todayWidgetDismissedDate', todayStr).catch(err =>
-      console.warn('Failed to save widget dismiss state:', err),
-    );
-    setShowWidget(false);
   }, []);
 
   const appState = useRef(AppState.currentState);
@@ -191,8 +163,6 @@ function AppContent() {
     changeTab('daily');
   }, [jumpTo, changeTab]);
 
-  const handleGlossaryOpened = useCallback(() => setPendingGlossary(null), []);
-
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -222,8 +192,6 @@ function AppContent() {
             onPrevDay={handlePrevDay}
             onNextDay={handleNextDay}
             onGoToday={handleGoToday}
-            openGlossaryTerm={pendingGlossary}
-            onGlossaryOpened={handleGlossaryOpened}
           />
         )}
         </Animated.View>
@@ -237,15 +205,6 @@ function AppContent() {
       <DeityListModal
         visible={deityListVisible}
         onClose={() => setDeityListVisible(false)}
-      />
-      <TodayWidget
-        visible={showWidget}
-        onDismiss={handleWidgetDismiss}
-        onDismissToday={handleWidgetDismissToday}
-        onOpenGlossary={(term) => {
-          changeTab('daily');
-          setPendingGlossary(term);
-        }}
       />
       <ActionMenuHost />
     </SafeAreaView>

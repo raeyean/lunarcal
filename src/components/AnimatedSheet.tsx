@@ -23,7 +23,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../context/ThemeContext';
 import { Duration, EASE_IN, Sheet } from '../constants/motion';
 import { Radius } from '../constants/radius';
-import { Spacing } from '../constants/spacing';
 import { useMotion } from '../hooks/useMotion';
 import { DragHandle } from './DragHandle';
 
@@ -44,23 +43,14 @@ interface AnimatedSheetProps {
    */
   header?: React.ReactNode;
   /**
-   * Style for the animated sheet container. `bottom` sheets default to the theme
-   * background and rounded top corners. Do not set `overflow: 'hidden'`: the
+   * Style for the animated sheet container. Defaults to the theme background and
+   * rounded top corners. Do not set `overflow: 'hidden'`: the
    * filler below the sheet that hides the spring overshoot would be clipped.
    */
   style?: StyleProp<ViewStyle>;
   maxHeight?: number;
   /** When false, scrim tap, drag and Android back do not close the sheet. Default true. */
   dismissible?: boolean;
-  /** `bottom` (default) anchors to the screen bottom; `center` floats a card in the middle. */
-  placement?: 'bottom' | 'center';
-  /** Render the built-in `DragHandle` at the top of the drag region. Default true. */
-  showHandle?: boolean;
-  /**
-   * `header` (default): only the handle and `header` start a drag.
-   * `sheet`: the whole sheet is draggable. Use only when the content does not scroll.
-   */
-  dragRegion?: 'header' | 'sheet';
   /**
    * Called after the exit animation finishes and the Modal has unmounted. Open a
    * follow-up Modal from here: on iOS a sibling Modal cannot present while this
@@ -86,9 +76,6 @@ export function AnimatedSheet({
   style,
   maxHeight,
   dismissible = true,
-  placement = 'bottom',
-  showHandle = true,
-  dragRegion = 'header',
   onExited,
 }: AnimatedSheetProps) {
   const { colors } = useTheme();
@@ -106,7 +93,6 @@ export function AnimatedSheet({
   onExitedRef.current = onExited;
   const exitPending = useRef(false);
 
-  const isBottom = placement === 'bottom';
   const translateY = useSharedValue(windowHeight);
   const scrim = useSharedValue(0);
   /** Distance that puts the sheet fully off-screen. */
@@ -172,8 +158,7 @@ export function AnimatedSheet({
   const handleLayout = useCallback(
     (e: LayoutChangeEvent) => {
       const h = e.nativeEvent.layout.height;
-      // A bottom sheet hides at its own height; a centred card needs the window height.
-      const distance = isBottom && h > 0 ? h : windowHeight;
+      const distance = h > 0 ? h : windowHeight;
       offscreen.set(distance);
       if (awaitingLayout.current) {
         awaitingLayout.current = false;
@@ -181,7 +166,7 @@ export function AnimatedSheet({
         animateIn();
       }
     },
-    [isBottom, windowHeight, offscreen, translateY, animateIn],
+    [windowHeight, offscreen, translateY, animateIn],
   );
 
   const pan = useMemo(
@@ -232,30 +217,7 @@ export function AnimatedSheet({
 
   const sheetBg =
     (StyleSheet.flatten(style)?.backgroundColor as ColorValue | undefined) ??
-    (isBottom ? colors.background : undefined);
-
-  const dragArea =
-    showHandle || header ? (
-      <View collapsable={false}>
-        {showHandle ? <DragHandle /> : null}
-        {header}
-      </View>
-    ) : null;
-
-  const content =
-    dragRegion === 'sheet' ? (
-      <GestureDetector gesture={pan}>
-        <View collapsable={false}>
-          {dragArea}
-          {children}
-        </View>
-      </GestureDetector>
-    ) : (
-      <>
-        {dragArea ? <GestureDetector gesture={pan}>{dragArea}</GestureDetector> : null}
-        {children}
-      </>
-    );
+    colors.background;
 
   return (
     <Modal
@@ -266,7 +228,7 @@ export function AnimatedSheet({
       onRequestClose={dismissible ? onClose : () => {}}
     >
       {/* Modal content is a separate native root, so gestures need their own root view. */}
-      <GestureHandlerRootView style={isBottom ? styles.rootBottom : styles.rootCenter}>
+      <GestureHandlerRootView style={styles.root}>
         <Animated.View style={[styles.scrim, { backgroundColor: colors.overlay }, scrimStyle]}>
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -279,21 +241,25 @@ export function AnimatedSheet({
           accessibilityViewIsModal
           onLayout={handleLayout}
           style={[
-            isBottom ? styles.sheetBottom : styles.sheetCenter,
-            isBottom && { backgroundColor: colors.background },
+            styles.sheet,
+            { backgroundColor: colors.background },
             maxHeight != null && { maxHeight },
             style,
             sheetStyle,
           ]}
         >
-          {isBottom ? (
-            // Filler below the sheet so the open spring's overshoot never shows a gap.
-            <View
-              pointerEvents="none"
-              style={[styles.overshootFiller, { height: windowHeight, backgroundColor: sheetBg }]}
-            />
-          ) : null}
-          {content}
+          {/* Filler below the sheet so the open spring's overshoot never shows a gap. */}
+          <View
+            pointerEvents="none"
+            style={[styles.overshootFiller, { height: windowHeight, backgroundColor: sheetBg }]}
+          />
+          <GestureDetector gesture={pan}>
+            <View collapsable={false}>
+              <DragHandle />
+              {header}
+            </View>
+          </GestureDetector>
+          {children}
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>
@@ -301,24 +267,17 @@ export function AnimatedSheet({
 }
 
 const styles = StyleSheet.create({
-  rootBottom: {
+  root: {
     flex: 1,
     justifyContent: 'flex-end',
-  },
-  rootCenter: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: Spacing.xl,
   },
   scrim: {
     ...StyleSheet.absoluteFill,
   },
-  sheetBottom: {
+  sheet: {
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
   },
-  sheetCenter: {},
   overshootFiller: {
     position: 'absolute',
     top: '100%',

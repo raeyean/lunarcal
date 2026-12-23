@@ -36,8 +36,6 @@ import { VerticalText } from './VerticalText';
 
 interface AlmanacDayProps {
   day: DayData;
-  openGlossaryTerm?: 'yi' | 'ji' | null;
-  onGlossaryOpened?: () => void;
   /** Set when `day` isn't today. */
   onGoToday?: () => void;
   /**
@@ -195,8 +193,6 @@ type SheetId = GlossaryTermId | 'shichen';
 /** The day page: solar day, lunar date and moon over the full almanac table. Every cell opens its details. */
 export function AlmanacDay({
   day,
-  openGlossaryTerm,
-  onGlossaryOpened,
   onGoToday,
   animate = true,
   heldMoonPhase,
@@ -211,13 +207,6 @@ export function AlmanacDay({
     setSheetOpen(true);
   };
   const close = () => setSheetOpen(false);
-
-  useEffect(() => {
-    if (!openGlossaryTerm) return;
-    setSheet(openGlossaryTerm);
-    setSheetOpen(true);
-    onGlossaryOpened?.();
-  }, [openGlossaryTerm, onGlossaryOpened]);
 
   const { solar, tongshu, directions, shichen } = day;
   const isoDate = `${solar.year}-${String(solar.month).padStart(2, '0')}-${String(solar.day).padStart(2, '0')}`;
