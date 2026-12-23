@@ -2,30 +2,24 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { Typography } from '../constants/typography';
-import { Spacing } from '../constants/spacing';
 
-const DAYS: { short: string; full: string }[] = [
-  { short: '日', full: '星期日' },
-  { short: '一', full: '星期一' },
-  { short: '二', full: '星期二' },
-  { short: '三', full: '星期三' },
-  { short: '四', full: '星期四' },
-  { short: '五', full: '星期五' },
-  { short: '六', full: '星期六' },
-];
+export const WEEK_HEADER_HEIGHT = 32;
+
+const DAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 export function WeekHeader() {
   const { colors } = useTheme();
 
   return (
-    <View style={styles.container} accessibilityRole="header">
-      {DAYS.map(({ short, full }) => (
+    <View style={[styles.container, { backgroundColor: colors.stamp }]} accessibilityRole="header">
+      {DAYS.map(day => (
         <Text
-          key={short}
-          style={[styles.dayText, { color: colors.muted }]}
-          accessibilityLabel={full}
+          key={day}
+          maxFontSizeMultiplier={1.15}
+          style={[styles.dayText, { color: colors.onStamp }]}
+          accessibilityLabel={`星期${day}`}
         >
-          {short}
+          {day}
         </Text>
       ))}
     </View>
@@ -35,15 +29,12 @@ export function WeekHeader() {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xs,
+    alignItems: 'center',
+    height: WEEK_HEADER_HEIGHT,
   },
   dayText: {
     ...Typography.weekDay,
     flex: 1,
-    maxWidth: 52,
     textAlign: 'center',
   },
 });

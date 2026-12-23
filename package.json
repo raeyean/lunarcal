@@ -13,14 +13,13 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "build:fonts": "node scripts/build-fonts.mjs",
     "build:api": "npm run build -w @lunarcal/api",
     "dev:api": "npm run build:watch -w @lunarcal/api",
     "emulator": "npm run build:api && firebase emulators:start --only functions",
     "test": "npm run test -w @lunarcal/api && npm run test -w @lunarcal/shared"
   },
   "dependencies": {
-    "@expo-google-fonts/inter": "^0.4.2",
-    "@expo-google-fonts/outfit": "^0.4.3",
     "@expo/metro-runtime": "~58.0.17",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",

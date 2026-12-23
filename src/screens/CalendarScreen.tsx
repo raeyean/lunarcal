@@ -1,21 +1,30 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { ScrollView, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MonthHeader } from '../components/MonthHeader';
-import { WeekHeader } from '../components/WeekHeader';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AlmanacBand, BAND_HEIGHT } from '../components/AlmanacBand';
+import { TAB_BAR_HEIGHT } from '../components/BottomTabBar';
 import { CalendarGrid } from '../components/CalendarGrid';
-import { BottomPanel } from '../components/BottomPanel';
-import { CalendarLegend } from '../components/CalendarLegend';
-import { DeityStrip } from '../components/DeityStrip';
+import { DAY_SUMMARY_HEIGHT, DaySummary } from '../components/DaySummary';
+import { MONTH_EVENTS_HEIGHT, MonthEvents } from '../components/MonthEvents';
+import { FRAME, RuledRow } from '../components/Ruled';
 import { SwipePanel } from '../components/SwipePanel';
+import { WEEK_HEADER_HEIGHT, WeekHeader } from '../components/WeekHeader';
 import { useTheme } from '../context/ThemeContext';
 import { getMonthDays, getChineseMonthName, getDayData } from '../utils/lunar';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { getPrevMonth, getNextMonth } from '../utils/dateHelpers';
+import { Spacing } from '../constants/spacing';
 
-const LEGEND_EXPANDED_KEY = 'lunarcal_legend_expanded';
+const MARGIN = 14;
+/** Everything on the page that isn't the day grid, including the torn edge and gaps. */
+const CHROME =
+  BAND_HEIGHT + Spacing.lg + WEEK_HEADER_HEIGHT + DAY_SUMMARY_HEIGHT + MONTH_EVENTS_HEIGHT +
+  3 * FRAME + Spacing.lg + TAB_BAR_HEIGHT;
+/** The grid fills the page, but six weeks must stay readable on a small phone. */
+const MIN_GRID = 6 * 54;
+const MAX_GRID = 5 * 88;
 
 interface CalendarScreenProps {
   year: number;
@@ -24,35 +33,20 @@ interface CalendarScreenProps {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onSelectDay: (day: number) => void;
+  /** Set when the selected day isn't today. */
+  onGoToday?: () => void;
 }
 
 const noop = () => {};
-const noopDay = (_: number) => {};
 
 export function CalendarScreen({
   year, month, selectedDay,
-  onPrevMonth, onNextMonth, onSelectDay,
+  onPrevMonth, onNextMonth, onSelectDay, onGoToday,
 }: CalendarScreenProps) {
   const { colors } = useTheme();
-  const [legendExpanded, setLegendExpanded] = useState(false);
-
-  useEffect(() => {
-    AsyncStorage.getItem(LEGEND_EXPANDED_KEY)
-      .then(val => {
-        if (val === 'true') setLegendExpanded(true);
-      })
-      .catch(err => console.warn('Failed to load legend state:', err));
-  }, []);
-
-  const toggleLegend = () => {
-    setLegendExpanded(v => {
-      const next = !v;
-      AsyncStorage.setItem(LEGEND_EXPANDED_KEY, next ? 'true' : 'false').catch(err =>
-        console.warn('Failed to save legend state:', err),
-      );
-      return next;
-    });
-  };
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const gridHeight = Math.min(Math.max(height - insets.top - insets.bottom - CHROME, MIN_GRID), MAX_GRID);
 
   // Panels are placed by slot: months from the month the screen mounted with.
   // The screen isn't remounted on a month step, so the incoming panel keeps
@@ -68,28 +62,12 @@ export function CalendarScreen({
   const { year: prevYear, month: prevMonth } = getPrevMonth(year, month);
   const { year: nextYear, month: nextMonth } = getNextMonth(year, month);
 
-  const selectedDayData = getDayData(year, month, selectedDay, month);
-
-  // Deity days for the *current* month — rendered outside the swipe area so
-  // the strip's horizontal ScrollView owns its own gestures without fighting
-  // the parent month-swipe pan gesture.
-  const currentDeityDays = useMemo(() => {
-    const weeks = getMonthDays(year, month);
-    const seen = new Set<number>();
-    return weeks
-      .flat()
-      .filter(d => {
-        if (d.solar.month !== month || d.solar.year !== year || !d.deity) return false;
-        if (seen.has(d.solar.day)) return false;
-        seen.add(d.solar.day);
-        return true;
-      });
-  }, [year, month]);
+  const selectedDayData = useMemo(() => getDayData(year, month, selectedDay, month), [year, month, selectedDay]);
+  const weeks = useMemo(() => getMonthDays(year, month), [year, month]);
 
   // Neighbours preselect day 1, which is where a month step lands, so the
   // selection doesn't change (and pop) after the swap.
   const renderMonthPanel = (y: number, m: number, sd: number, panelSlot: number) => {
-    const weeks = getMonthDays(y, m);
     const isCenter = panelSlot === slot;
 
     return (
@@ -101,26 +79,33 @@ export function CalendarScreen({
         width={screenWidth}
         active={isCenter}
       >
-        <MonthHeader
-          titleCn={getChineseMonthName(y, m)}
-          onPrev={isCenter ? triggerPrev : noop}
-          onNext={isCenter ? triggerNext : noop}
+        <AlmanacBand
+          title={getChineseMonthName(y, m)}
+          prev={{ onPress: isCenter ? triggerPrev : noop, label: '上一月' }}
+          next={{ onPress: isCenter ? triggerNext : noop, label: '下一月' }}
           animate={isCenter}
         />
-        <WeekHeader />
-        <CalendarGrid
-          weeks={weeks}
-          selectedDay={sd}
-          onSelectDay={isCenter ? onSelectDay : noopDay}
-          year={y}
-          month={m}
-        />
+        <View style={[styles.grid, { borderColor: colors.frame }]}>
+          <WeekHeader />
+          <CalendarGrid
+            weeks={isCenter ? weeks : getMonthDays(y, m)}
+            selectedDay={sd}
+            onSelectDay={isCenter ? onSelectDay : noop}
+            year={y}
+            month={m}
+            height={gridHeight}
+          />
+        </View>
       </SwipePanel>
     );
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.content}
+      alwaysBounceVertical={false}
+    >
       <View style={styles.swipeArea}>
         <GestureDetector gesture={gesture}>
           <Animated.View style={[styles.panelRow, { width: screenWidth }]}>
@@ -130,18 +115,26 @@ export function CalendarScreen({
           </Animated.View>
         </GestureDetector>
       </View>
-      {/* Keyed per month so its scroll resets, as when the screen remounted per month. */}
-      <DeityStrip key={`${year}-${month}`} days={currentDeityDays} onSelect={onSelectDay} />
-      <CalendarLegend expanded={legendExpanded} onToggle={toggleLegend} />
-      <View style={[styles.divider, { backgroundColor: colors.divider }]} />
-      <BottomPanel dayData={selectedDayData} />
-    </View>
+      {/* Continues the grid's frame, but stays put while months slide. */}
+      <View style={[styles.details, { borderColor: colors.frame }]}>
+        <DaySummary dayData={selectedDayData} onGoToday={onGoToday} />
+        <RuledRow>
+          {/* Keyed per month so its scroll resets. */}
+          <MonthEvents
+            key={`${year}-${month}`}
+            weeks={weeks}
+            width={screenWidth - 2 * MARGIN - 2 * FRAME}
+            onSelectDay={onSelectDay}
+          />
+        </RuledRow>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  content: {
+    paddingBottom: Spacing.lg,
   },
   swipeArea: {
     overflow: 'hidden',
@@ -149,7 +142,14 @@ const styles = StyleSheet.create({
   panelRow: {
     flexDirection: 'row',
   },
-  divider: {
-    height: 1,
+  grid: {
+    marginHorizontal: MARGIN,
+    marginTop: Spacing.sm,
+    borderWidth: FRAME,
+  },
+  details: {
+    marginHorizontal: MARGIN,
+    borderWidth: FRAME,
+    borderTopWidth: 0,
   },
 });

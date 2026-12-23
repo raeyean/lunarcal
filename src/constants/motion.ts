@@ -10,10 +10,6 @@ import { Easing } from 'react-native-reanimated';
 export const Duration = {
   /** Tab content fade + translateY 8 -> 0 (ease-out). */
   tabIn: 320,
-  /** Tab indicator slide (spring). */
-  tabIndicator: 460,
-  /** Tab icon bounce, scale 0.7 -> 1 (spring). */
-  tabIcon: 420,
   /** Month/day commit slide, translateX +-64 -> 0 (spring). */
   swipeCommit: 420,
   /** Snap back below swipe threshold (spring). */
@@ -81,7 +77,6 @@ export const Offset = {
   swipeX: 64,
   /** Hero numeral roll, as a fraction of its height. */
   heroRollFraction: 0.6,
-  tabIconScaleFrom: 0.7,
   cellPopScaleFrom: 0.55,
 } as const;
 

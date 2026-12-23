@@ -72,6 +72,8 @@ export interface DayData {
   phase: number;
   score: number;
   wuxing: string;
+  /** 納音 of the day's 干支, e.g. 路旁土. */
+  nayin: string;
   xingxiu: string;
   directions: Record<string, string>;
   shichen: ShichenSlot[];
@@ -282,6 +284,7 @@ export function getDayData(year: number, month: number, day: number, currentMont
     phase,
     score,
     wuxing: wuxingChar,
+    nayin: wuxing,
     xingxiu,
     directions,
     shichen,
@@ -346,26 +349,9 @@ export function getMonthDays(year: number, month: number): DayData[][] {
 }
 
 export function getChineseMonthName(year: number, month: number): string {
-  const numCn = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const numCn = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
   const yearStr = year.toString().split('').map(d => numCn[parseInt(d)]).join('');
   const monthNames = ['', '一月', '二月', '三月', '四月', '五月', '六月',
     '七月', '八月', '九月', '十月', '十一月', '十二月'];
-  return `${yearStr}年 ${monthNames[month]}`;
-}
-
-function numToChinese(num: number): string {
-  const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-  if (num <= 10) return digits[num];
-  if (num < 20) return `十${digits[num - 10]}`;
-  if (num === 20) return '二十';
-  if (num < 30) return `二十${digits[num - 20]}`;
-  if (num === 30) return '三十';
-  return `三十${digits[num - 30]}`;
-}
-
-export function getChineseDayName(year: number, month: number, day: number): string {
-  const months = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
-  const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  const solar = Solar.fromYmd(year, month, day);
-  return `${months[month]}月${numToChinese(day)}日 ${weekDays[solar.getWeek()]}`;
+  return `${yearStr}年${monthNames[month]}`;
 }

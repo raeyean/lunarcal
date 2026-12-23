@@ -248,11 +248,11 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   title: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 20,
   },
   closeButton: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
   sectionHeader: {
@@ -273,16 +273,16 @@ const styles = StyleSheet.create({
     marginRight: Spacing.lg,
   },
   rowTitle: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
   rowSubtitle: {
-    fontFamily: Fonts.inter,
-    fontSize: 12,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     marginTop: 2,
   },
   timeText: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
 });

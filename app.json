@@ -32,7 +32,7 @@
         "expo-notifications",
         {
           "icon": "./assets/icon.png",
-          "color": "#a02617"
+          "color": "#b3261a"
         }
       ],
       "@react-native-community/datetimepicker",
@@ -42,11 +42,11 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#f6f3ec",
+          "backgroundColor": "#f7f1e1",
           "enableFullScreenImage_legacy": true,
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#0e0d0b"
+            "backgroundColor": "#14100d"
           }
         }
       ]

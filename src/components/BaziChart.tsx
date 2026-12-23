@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { Typography } from '../constants/typography';
 import { BaziPillarCell } from './BaziPillarCell';
+import { RuledRow, RuledTable } from './Ruled';
 import type { BaziChart as BaziChartShape } from '@lunarcal/shared';
 import { PressableScale } from './PressableScale';
 import { Press } from '../constants/motion';
@@ -17,19 +18,18 @@ export function BaziChart({ bazi }: Props) {
 
   return (
     <View>
-      <View style={styles.grid}>
-        <BaziPillarCell label="年柱" pillar={bazi.year} />
-        <View style={styles.spacer} />
-        <BaziPillarCell label="月柱" pillar={bazi.month} />
-        <View style={styles.spacer} />
-        <BaziPillarCell label="日柱" pillar={bazi.day} emphasize />
-        <View style={styles.spacer} />
-        <BaziPillarCell label="時柱" pillar={bazi.time} unknown={!bazi.hasTime} />
-      </View>
+      <RuledTable>
+        <RuledRow first>
+          <BaziPillarCell label="年柱" pillar={bazi.year} />
+          <BaziPillarCell label="月柱" pillar={bazi.month} />
+          <BaziPillarCell label="日柱" pillar={bazi.day} emphasize />
+          <BaziPillarCell label="時柱" pillar={bazi.time} unknown={!bazi.hasTime} last />
+        </RuledRow>
+      </RuledTable>
 
       <PressableScale scaleTo={Press.card}
         onPress={() => setExpanded((p) => !p)}
-        style={[styles.toggle, { borderTopColor: colors.line }]}
+        style={styles.toggle}
         accessibilityRole="button"
         accessibilityLabel={expanded ? '收起更多資訊' : '顯示更多資訊'}
       >
@@ -131,19 +131,14 @@ function DetailRow({ label, values, mutedColor, textColor }: DetailRowProps) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', alignItems: 'stretch' },
-  spacer: { width: 6 },
   toggle: {
-    marginTop: 10,
-    paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    minHeight: 44,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   toggleText: { ...Typography.microCaption },
   detail: {
-    marginTop: 10,
     borderWidth: 1,
-    borderRadius: 10,
     padding: 12,
   },
   detailRow: { marginBottom: 8 },
@@ -152,19 +147,18 @@ const styles = StyleSheet.create({
   detailValue: { ...Typography.subtitle, flex: 1, textAlign: 'center' },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
   metaLabel: { ...Typography.microCaption },
-  metaValue: { ...Typography.bodyMedium, fontSize: 12, marginLeft: 6 },
+  metaValue: { ...Typography.bodyMedium, marginLeft: 6 },
   daYunBlock: { marginTop: 10 },
   daYunTitle: { ...Typography.microCaption, marginBottom: 6 },
   daYunRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   daYunCell: {
     borderWidth: 1,
-    borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 8,
     minWidth: 56,
     alignItems: 'center',
   },
   daYunAge: { ...Typography.microCaption },
-  daYunGanZhi: { ...Typography.bodyMedium, fontSize: 13 },
-  daYunHint: { ...Typography.subtitle, marginTop: 8, textAlign: 'center', fontStyle: 'italic' },
+  daYunGanZhi: { ...Typography.bodyMedium },
+  daYunHint: { ...Typography.subtitle, marginTop: 8, textAlign: 'center' },
 });

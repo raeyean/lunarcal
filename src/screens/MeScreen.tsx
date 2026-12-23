@@ -1,21 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useBirthProfile } from '../context/BirthProfileContext';
 import { Typography } from '../constants/typography';
+import { AlmanacBand } from '../components/AlmanacBand';
 import { BaziChart } from '../components/BaziChart';
 import { CompatStrip } from '../components/CompatStrip';
 import { ProfileForm } from '../components/ProfileForm';
 import { SavedDateRow } from '../components/SavedDateRow';
 import { SavedDateForm } from '../components/SavedDateForm';
 import type { SavedDate } from '@lunarcal/shared';
+import { Button } from '../components/Button';
+import { IconButton } from '../components/IconButton';
 import { PressableScale } from '../components/PressableScale';
 import { showActions } from '../components/ActionMenu';
 
 interface Props {
   onNavigateToDate: (year: number, month: number, day: number) => void;
+  onOpenSettings: () => void;
 }
 
 const ZODIAC_MAP: Record<string, string> = {
@@ -28,10 +31,8 @@ function todaySolarDate(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function MeScreen({ onNavigateToDate }: Props) {
+export function MeScreen({ onNavigateToDate, onOpenSettings }: Props) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const tabBarHeight = 65 + insets.bottom;
   const {
     profile, savedDates, isLoading,
     userBazi,
@@ -42,12 +43,6 @@ export function MeScreen({ onNavigateToDate }: Props) {
   const [profileFormVisible, setProfileFormVisible] = useState(false);
   const [editingSaved, setEditingSaved] = useState<SavedDate | null>(null);
   const [adding, setAdding] = useState(false);
-
-  const baziResult = useMemo(() => {
-    if (!profile) return { kind: 'none' as const };
-    if (!userBazi) return { kind: 'error' as const, code: 'ENGINE_FAILURE' as const };
-    return { kind: 'ok' as const, chart: userBazi };
-  }, [profile, userBazi]);
 
   const handleClearProfile = () => {
     showActions(
@@ -61,154 +56,139 @@ export function MeScreen({ onNavigateToDate }: Props) {
     );
   };
 
+  const form = (
+    <ProfileForm
+      visible={profileFormVisible}
+      initial={profile}
+      onCancel={() => setProfileFormVisible(false)}
+      onSubmit={async (input) => {
+        await saveProfile(input);
+        setProfileFormVisible(false);
+      }}
+    />
+  );
+  const band = (
+    <AlmanacBand
+      title="我的"
+      action={
+        <IconButton onPress={onOpenSettings} accessibilityLabel="設定" variant="ghost">
+          <Ionicons name="settings-outline" size={20} color={colors.onBand} />
+        </IconButton>
+      }
+    />
+  );
+  const screen = [styles.screen, { backgroundColor: colors.background }];
+
   if (isLoading) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={screen}>
+        {band}
         <View style={[styles.skeletonBlock, { backgroundColor: colors.surface }]} />
         <View style={[styles.skeletonBlock, { backgroundColor: colors.surface }]} />
-      </ScrollView>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <View style={[styles.empty, { backgroundColor: colors.background }]}>
-        <Text style={[styles.emptyTitle, { color: colors.foreground }]}>無個人資料</Text>
-        <Text style={[styles.emptyBody, { color: colors.muted }]}>輸入生辰可看每日運勢</Text>
-        <PressableScale
-          style={[styles.cta, { backgroundColor: colors.primary }]}
-          onPress={() => setProfileFormVisible(true)}
-          accessibilityRole="button"
-        >
-          <Text style={[styles.ctaText, { color: colors.onPrimary }]}>開始設定</Text>
-        </PressableScale>
-        <ProfileForm
-          visible={profileFormVisible}
-          initial={null}
-          onCancel={() => setProfileFormVisible(false)}
-          onSubmit={async (input) => {
-            await saveProfile(input);
-            setProfileFormVisible(false);
-          }}
-        />
       </View>
     );
   }
 
-  if (baziResult.kind === 'error') {
+  if (!profile || !userBazi) {
+    // A profile without a chart means the stored birth date can't be read.
+    const broken = !!profile;
     return (
-      <View style={[styles.empty, { backgroundColor: colors.background }]}>
-        <Text style={[styles.emptyTitle, { color: colors.foreground }]}>個人資料異常</Text>
-        <Text style={[styles.emptyBody, { color: colors.muted }]}>請重新輸入</Text>
-        <PressableScale
-          style={[styles.cta, { backgroundColor: colors.primary }]}
-          onPress={() => setProfileFormVisible(true)}
-          accessibilityRole="button"
-        >
-          <Text style={[styles.ctaText, { color: colors.onPrimary }]}>重新輸入</Text>
-        </PressableScale>
-        <ProfileForm
-          visible={profileFormVisible}
-          initial={profile}
-          onCancel={() => setProfileFormVisible(false)}
-          onSubmit={async (input) => {
-            await saveProfile(input);
-            setProfileFormVisible(false);
-          }}
-        />
+      <View style={screen}>
+        {band}
+        <View style={styles.empty}>
+          <Text style={[Typography.cardTitle, { color: colors.foreground }]}>
+            {broken ? '個人資料異常' : '無個人資料'}
+          </Text>
+          <Text style={[Typography.body, styles.emptyBody, { color: colors.muted }]}>
+            {broken ? '請重新輸入' : '輸入生辰可看每日運勢'}
+          </Text>
+          <Button
+            label={broken ? '重新輸入' : '開始設定'}
+            onPress={() => setProfileFormVisible(true)}
+            style={styles.cta}
+          />
+        </View>
+        {form}
       </View>
     );
   }
 
-  if (baziResult.kind !== 'ok') return null;
-  const chart = baziResult.chart;
-  const yearZhi = chart.year.zhi;
+  const sectionLabel = [Typography.sectionTitle, styles.sectionLabel, { color: colors.muted }];
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ padding: 16, paddingBottom: 16 + tabBarHeight }}
-    >
-      <Text style={[styles.h1, { color: colors.foreground }]}>我的</Text>
-
-      {/* Profile hero */}
-      <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.heroSub, { color: colors.muted }]}>
-            {chart.source.solarDate.split('-')[0]} · {chart.year.ganZhi}年 · 屬{ZODIAC_MAP[yearZhi] ?? '?'}
-          </Text>
-          <Text style={[styles.heroMain, { color: colors.primary }]}>
-            日主 {chart.dayMaster}{chart.dayMasterWuXing}
-          </Text>
+    <View style={screen}>
+      {band}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.hero}>
+          <View style={styles.heroText}>
+            <Text style={[Typography.body, { color: colors.muted }]}>
+              {userBazi.source.solarDate.split('-')[0]}　{userBazi.year.ganZhi}年　屬{ZODIAC_MAP[userBazi.year.zhi] ?? '?'}
+            </Text>
+            <Text style={[Typography.headingLG, { color: colors.primary }]}>
+              日主 {userBazi.dayMaster}{userBazi.dayMasterWuXing}
+            </Text>
+          </View>
+          <IconButton
+            onPress={() => setProfileFormVisible(true)}
+            accessibilityLabel="編輯個人資料"
+            variant="ghost"
+          >
+            <Ionicons name="pencil-outline" size={18} color={colors.muted} />
+          </IconButton>
         </View>
-        <PressableScale
-          onPress={() => setProfileFormVisible(true)}
-          accessibilityLabel="編輯個人資料"
-          accessibilityRole="button"
-          style={styles.editBtn}
-        >
-          <Ionicons name="pencil-outline" size={18} color={colors.muted} />
+
+        <Text style={sectionLabel}>八字四柱</Text>
+        <BaziChart bazi={userBazi} />
+
+        <Text style={sectionLabel}>今日對你</Text>
+        <CompatStrip
+          targetSolarDate={todaySolarDate()}
+          compact
+          onPress={() => {
+            const d = new Date();
+            onNavigateToDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+          }}
+        />
+
+        <View style={styles.savedHeader}>
+          <Text style={sectionLabel}>已存日子</Text>
+          <PressableScale
+            onPress={() => setAdding(true)}
+            style={[styles.addBtn, { backgroundColor: colors.stamp }]}
+            accessibilityLabel="新增日子"
+            accessibilityRole="button"
+            hitSlop={6}
+          >
+            <Ionicons name="add" size={18} color={colors.onStamp} />
+            <Text style={[Typography.bodyMedium, { color: colors.onStamp }]}>新增</Text>
+          </PressableScale>
+        </View>
+        {savedDates.length === 0 ? (
+          <Text style={[Typography.body, { color: colors.muted }]}>尚未新增日子</Text>
+        ) : (
+          savedDates.map((d) => (
+            <SavedDateRow
+              key={d.id}
+              item={d}
+              onPress={() => {
+                const [y, m, dd] = d.solarDate.split('-').map(Number);
+                onNavigateToDate(y, m, dd);
+              }}
+              onEdit={() => setEditingSaved(d)}
+              onDelete={() => removeSavedDate(d.id)}
+            />
+          ))
+        )}
+
+        <Text style={[Typography.subtitle, styles.disclaimer, { color: colors.muted }]}>
+          日柱對比僅作日常參考，{'\n'}非完整命理分析。
+        </Text>
+        <PressableScale onPress={handleClearProfile} style={styles.clearBtn} accessibilityRole="button">
+          <Text style={[Typography.bodyMedium, { color: colors.primary }]}>清除個人資料</Text>
         </PressableScale>
-      </View>
+      </ScrollView>
 
-      <Text style={[styles.sectionLabel, { color: colors.muted }]}>八字四柱</Text>
-      <BaziChart bazi={chart} />
-
-      <Text style={[styles.sectionLabel, { color: colors.muted, marginTop: 20 }]}>今日對你</Text>
-      <CompatStrip
-        targetSolarDate={todaySolarDate()}
-        onPress={() => {
-          const d = new Date();
-          onNavigateToDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
-        }}
-      />
-
-      <View style={styles.savedHeader}>
-        <Text style={[styles.sectionLabel, { color: colors.muted, marginTop: 20 }]}>已存日子</Text>
-        <PressableScale
-          onPress={() => setAdding(true)}
-          style={[styles.addBtn, { backgroundColor: colors.primary }]}
-          accessibilityLabel="新增日子"
-          accessibilityRole="button"
-          hitSlop={6}
-        >
-          <Ionicons name="add" size={18} color={colors.onPrimary} style={{ marginRight: 4 }} />
-          <Text style={[styles.addBtnText, { color: colors.onPrimary }]}>新增</Text>
-        </PressableScale>
-      </View>
-      {savedDates.length === 0 ? (
-        <Text style={[styles.savedEmpty, { color: colors.muted }]}>尚未新增日子</Text>
-      ) : (
-        savedDates.map((d) => (
-          <SavedDateRow
-            key={d.id}
-            item={d}
-            onPress={() => {
-              const [y, m, dd] = d.solarDate.split('-').map(Number);
-              onNavigateToDate(y, m, dd);
-            }}
-            onEdit={() => setEditingSaved(d)}
-            onDelete={() => removeSavedDate(d.id)}
-          />
-        ))
-      )}
-
-      <Text style={[styles.disclaimer, { color: colors.muted }]}>
-        日柱對比僅作日常參考，{'\n'}非完整命理分析。
-      </Text>
-      <PressableScale onPress={handleClearProfile} style={styles.clearBtn} accessibilityRole="button">
-        <Text style={[styles.clearText, { color: colors.primary }]}>清除個人資料</Text>
-      </PressableScale>
-
-      <ProfileForm
-        visible={profileFormVisible}
-        initial={profile}
-        onCancel={() => setProfileFormVisible(false)}
-        onSubmit={async (input) => {
-          await saveProfile(input);
-          setProfileFormVisible(false);
-        }}
-      />
+      {form}
       <SavedDateForm
         visible={adding}
         onCancel={() => setAdding(false)}
@@ -229,48 +209,29 @@ export function MeScreen({ onNavigateToDate }: Props) {
           setEditingSaved(null);
         }}
       />
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { paddingHorizontal: 18, paddingBottom: 16 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  emptyTitle: { ...Typography.cardTitle, fontSize: 18 },
-  emptyBody: { ...Typography.body, fontSize: 14, marginTop: 8, textAlign: 'center' },
-  cta: { marginTop: 24, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
-  ctaText: { ...Typography.toggleActive },
-  h1: { ...Typography.screenHeader, fontSize: 24, lineHeight: 32, marginBottom: 12 },
-  hero: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 20,
-  },
-  heroSub: { ...Typography.subtitle },
-  heroMain: { ...Typography.headingLG, fontSize: 22, marginTop: 6 },
-  editBtn: { padding: 12, minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
-  sectionLabel: { ...Typography.sectionTitle, marginBottom: 8, textTransform: 'uppercase' },
-  savedHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  emptyBody: { marginTop: 8, textAlign: 'center' },
+  cta: { marginTop: 24 },
+  hero: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
+  heroText: { flex: 1 },
+  sectionLabel: { marginTop: 16, marginBottom: 8 },
+  savedHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginTop: 20,
+    gap: 4,
+    paddingHorizontal: 12,
     minHeight: 36,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 2,
+    marginTop: 8,
   },
-  addBtnText: { ...Typography.bodyMedium, fontWeight: '600' },
-  savedEmpty: { ...Typography.subtitle, fontStyle: 'italic', marginVertical: 8 },
-  disclaimer: { ...Typography.subtitle, textAlign: 'center', marginTop: 32 },
-  clearBtn: { alignItems: 'center', marginTop: 16, marginBottom: 32, paddingVertical: 12 },
-  clearText: { ...Typography.bodyMedium },
-  skeletonBlock: { height: 80, margin: 16, borderRadius: 12 },
+  disclaimer: { textAlign: 'center', marginTop: 32 },
+  clearBtn: { alignItems: 'center', justifyContent: 'center', marginTop: 8, minHeight: 44 },
+  skeletonBlock: { height: 80, marginHorizontal: 18, marginTop: 16 },
 });

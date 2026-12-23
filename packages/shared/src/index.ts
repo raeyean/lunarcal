@@ -4,7 +4,6 @@ export {
   findUpcomingDeity,
   getMonthDays,
   getChineseMonthName,
-  getChineseDayName,
   type DayData,
   type TongshuData,
   type ShichenSlot,

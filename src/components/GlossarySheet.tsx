@@ -26,7 +26,9 @@ export type GlossaryTermId =
   | 'yi'
   | 'ji'
   | 'fangwei'
-  | 'xiuSong';
+  | 'xiuSong'
+  | 'tongshu'
+  | 'shendan';
 
 interface GlossaryEntry {
   title: string;
@@ -88,6 +90,16 @@ const GLOSSARY: Record<GlossaryTermId, GlossaryEntry> = {
     description:
       '二十八宿 — 古代天文劃分黃道附近恆星為二十八宿，用於擇日及占卜。',
   },
+  tongshu: {
+    title: '通書詳情',
+    description:
+      '通書詳情 — 當日的納音五行、沖煞、值日星神、星宿與傳統禁忌。',
+  },
+  shendan: {
+    title: '節慶神誕',
+    description:
+      '節慶神誕 — 農曆節日，以及佛、菩薩與民間諸神的誕辰。',
+  },
 };
 
 interface GlossarySheetProps {
@@ -96,6 +108,8 @@ interface GlossarySheetProps {
   /** Override the items list — e.g. only the day's actual 宜/忌 entries. */
   items?: ActivityMeaning[];
   onClose: () => void;
+  /** Extra content between the description and the items, e.g. the 方位 compass. */
+  children?: React.ReactNode;
 }
 
 /** Term chip pop-in (#24): 360 ms, first chip after ~140 ms, then +55 ms per chip. */
@@ -121,7 +135,7 @@ function chipPop(index: number) {
   return (chipPopCache[index] ??= makeChipPop(index));
 }
 
-export function GlossarySheet({ visible, termId, items, onClose }: GlossarySheetProps) {
+export function GlossarySheet({ visible, termId, items, onClose, children }: GlossarySheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -160,6 +174,7 @@ export function GlossarySheet({ visible, termId, items, onClose }: GlossarySheet
           <Text style={[styles.description, { color: colors.subtleText }]}>
             {entry.description}
           </Text>
+          {children ? <View style={styles.extra}>{children}</View> : null}
           {displayItems && displayItems.length > 0 ? (
             <View style={styles.itemsBlock}>
               {entry.itemsHeading ? (
@@ -201,13 +216,6 @@ export function GlossarySheet({ visible, termId, items, onClose }: GlossarySheet
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-  },
   sheet: {
     paddingHorizontal: Spacing.xl,
   },
@@ -225,23 +233,27 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   closeGlyph: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
   scroll: {
     flexGrow: 0,
   },
   description: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 15,
     lineHeight: 24,
+  },
+  extra: {
+    marginTop: Spacing.lg,
+    gap: Spacing.md,
   },
   itemsBlock: {
     marginTop: Spacing.lg,
   },
   itemsHeading: {
-    fontFamily: Fonts.outfitSemiBold,
-    fontSize: 13,
+    fontFamily: Fonts.bold,
+    fontSize: 15,
     letterSpacing: 1.2,
     marginBottom: Spacing.sm,
     textTransform: 'uppercase',
@@ -250,13 +262,13 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 2,
   },
   itemName: {
-    fontFamily: Fonts.outfitBold,
-    fontSize: 15,
+    fontFamily: Fonts.bold,
+    fontSize: 17,
     marginBottom: 2,
   },
   itemMeaning: {
-    fontFamily: Fonts.inter,
-    fontSize: 13,
-    lineHeight: 20,
+    fontFamily: Fonts.regular,
+    fontSize: 15,
+    lineHeight: 24,
   },
 });

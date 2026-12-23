@@ -2,14 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, ScrollView, StyleSheet, type ScrollViewInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MonthHeader } from '../components/MonthHeader';
-import { EditorialDaily } from '../components/EditorialDaily';
-import { CompatStrip } from '../components/CompatStrip';
+import { AlmanacBand } from '../components/AlmanacBand';
+import { AlmanacDay } from '../components/AlmanacDay';
 import { ApiDemoCard } from '../components/ApiDemoCard';
 import { SwipePanel } from '../components/SwipePanel';
 import { useTheme } from '../context/ThemeContext';
-import { getDayData, getChineseDayName } from '../utils/lunar';
+import { getDayData } from '../utils/lunar';
 import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import type { SwipeCommit } from '../hooks/usePanelEntrance';
 import { getPrevDay, getNextDay, type YearMonthDay } from '../utils/dateHelpers';
@@ -21,11 +19,13 @@ interface DailyDetailScreenProps {
   day: number;
   onPrevDay: () => void;
   onNextDay: () => void;
+  onGoToday: () => void;
   openGlossaryTerm?: 'yi' | 'ji' | null;
   onGlossaryOpened?: () => void;
 }
 
 const noop = () => {};
+const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 const MS_PER_DAY = 86_400_000;
 
 function utcDay({ year, month, day }: YearMonthDay) {
@@ -38,9 +38,8 @@ function utcDay({ year, month, day }: YearMonthDay) {
  * screen mounted with), so the incoming panel keeps running its entrance
  * across the swap.
  */
-export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, openGlossaryTerm, onGlossaryOpened }: DailyDetailScreenProps) {
+export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGoToday, openGlossaryTerm, onGlossaryOpened }: DailyDetailScreenProps) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const [anchor] = useState(() => utcDay({ year, month, day }));
   const slot = Math.round(utcDay({ year, month, day }) - anchor);
   const { gesture, x, commit, triggerPrev, triggerNext, screenWidth } = useSwipeGesture({
@@ -64,10 +63,10 @@ export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, open
         x={x}
         commit={commit}
         width={screenWidth}
-        bottomInset={insets.bottom}
         heldMoonPhase={isCenter ? undefined : centerPhase}
         onPrev={isCenter ? triggerPrev : noop}
         onNext={isCenter ? triggerNext : noop}
+        onGoToday={onGoToday}
         openGlossaryTerm={isCenter ? openGlossaryTerm : null}
         onGlossaryOpened={isCenter ? onGlossaryOpened : undefined}
       />
@@ -94,20 +93,22 @@ interface DayPanelProps {
   x: SharedValue<number>;
   commit: SharedValue<SwipeCommit>;
   width: number;
-  bottomInset: number;
   heldMoonPhase?: number;
   onPrev: () => void;
   onNext: () => void;
+  onGoToday: () => void;
   openGlossaryTerm?: 'yi' | 'ji' | null;
   onGlossaryOpened?: () => void;
 }
 
 function DayPanel({
-  date, slot, isCenter, x, commit, width, bottomInset, heldMoonPhase,
-  onPrev, onNext, openGlossaryTerm, onGlossaryOpened,
+  date, slot, isCenter, x, commit, width, heldMoonPhase,
+  onPrev, onNext, onGoToday, openGlossaryTerm, onGlossaryOpened,
 }: DayPanelProps) {
   const { year: y, month: m, day: d } = date;
   const dayData = useMemo(() => getDayData(y, m, d), [y, m, d]);
+  const now = new Date();
+  const isToday = utcDay(date) === utcDay({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   // Off-screen panels sit at the top, as they did when the screen remounted
@@ -118,25 +119,23 @@ function DayPanel({
 
   return (
     <SwipePanel x={x} commit={commit} slot={slot} width={width} active={isCenter}>
-      <MonthHeader
-        titleCn={getChineseDayName(y, m, d)}
-        onPrev={onPrev}
-        onNext={onNext}
+      <AlmanacBand
+        title={MONTHS[m - 1]}
+        left={`${dayData.ganzhi.year}年`}
+        right={String(y)}
+        prev={{ onPress: onPrev, label: '前一日' }}
+        next={{ onPress: onNext, label: '後一日' }}
         animate={isCenter}
       />
       <ScrollView
         ref={scrollRef}
         style={styles.scrollView}
-        contentContainerStyle={{ paddingBottom: bottomInset + Spacing.xxl }}
+        contentContainerStyle={styles.content}
+        alwaysBounceVertical={false}
       >
-        <View style={{ paddingHorizontal: Spacing.xl }}>
-          <CompatStrip
-            targetSolarDate={`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`}
-            compact
-          />
-        </View>
-        <EditorialDaily
+        <AlmanacDay
           day={dayData}
+          onGoToday={isToday ? undefined : onGoToday}
           animate={isCenter}
           heldMoonPhase={heldMoonPhase}
           openGlossaryTerm={openGlossaryTerm}
@@ -167,5 +166,9 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
+    paddingBottom: Spacing.lg,
   },
 });

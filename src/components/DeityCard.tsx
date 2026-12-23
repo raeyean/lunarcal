@@ -79,30 +79,30 @@ const styles = StyleSheet.create({
   },
   glyph: {
     fontSize: 22,
-    fontFamily: Fonts.outfitExtraBold,
+    fontFamily: Fonts.black,
   },
   body: {
     flex: 1,
   },
   kicker: {
-    fontFamily: Fonts.interSemiBold,
-    fontSize: 9,
+    fontFamily: Fonts.bold,
+    fontSize: 13,
     letterSpacing: 1.6,
   },
   kickerMono: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 9,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     letterSpacing: 1.6,
   },
   name: {
-    fontFamily: Fonts.outfitExtraBold,
+    fontFamily: Fonts.black,
     fontSize: 16,
     marginTop: 3,
     lineHeight: 22,
   },
   practices: {
-    fontFamily: Fonts.inter,
-    fontSize: 11,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     marginTop: 2,
   },
   upcomingWrap: {
@@ -124,16 +124,16 @@ const styles = StyleSheet.create({
   },
   upcomingGlyph: {
     fontSize: 18,
-    fontFamily: Fonts.outfitExtraBold,
+    fontFamily: Fonts.black,
   },
   upcomingName: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 14,
     marginTop: 2,
   },
   lunarBadge: {
-    fontFamily: Fonts.interSemiBold,
-    fontSize: 11,
+    fontFamily: Fonts.bold,
+    fontSize: 13,
     letterSpacing: 0.8,
   },
 });

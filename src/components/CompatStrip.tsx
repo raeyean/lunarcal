@@ -43,7 +43,7 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.surface, borderColor: colors.primary + '40' },
+        { backgroundColor: colors.surface, borderColor: colors.rule },
         compact && styles.compact,
       ]}
       accessibilityLabel={a11y}
@@ -78,14 +78,14 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     marginVertical: 4,
   },
-  compact: { padding: 8, marginVertical: 2 },
+  compact: { paddingVertical: 5, marginVertical: 2 },
   label: { ...Typography.microCaption, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center' },
   starsRow: { flexDirection: 'row', marginRight: 8 },
   reason: { ...Typography.body, flexShrink: 1 },
-  skeleton: { height: 32, borderRadius: 10, marginVertical: 4 },
+  skeleton: { height: 32, marginVertical: 4 },
 });
