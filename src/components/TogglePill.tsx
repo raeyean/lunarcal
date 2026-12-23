@@ -21,7 +21,7 @@ export function TogglePill({ activeTab, onToggle }: TogglePillProps) {
         style={[
           styles.tab,
           isActive && {
-            backgroundColor: colors.primary,
+            backgroundColor: colors.stamp,
             shadowColor: colors.primary,
             shadowOpacity: 0.25,
             shadowRadius: 4,
@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
   },
   tabText: {
     ...Typography.toggleActive,
-    fontFamily: Fonts.outfitMedium,
+    fontFamily: Fonts.bold,
   },
   tabTextActive: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
   },
 });

@@ -1,13 +1,13 @@
-// src/components/ActivityPicker.tsx
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import { Fonts } from '../constants/typography';
+import { Typography } from '../constants/typography';
 import { ACTIVITY_CATEGORIES, ALL_ACTIVITIES } from '../constants/activities';
 import { Spacing } from '../constants/spacing';
 import { Radius } from '../constants/radius';
 import { Chevron } from './Chevron';
 import { PressableScale } from './PressableScale';
+import { RuledTable } from './Ruled';
 import { Press } from '../constants/motion';
 
 interface ActivityPickerProps {
@@ -15,54 +15,51 @@ interface ActivityPickerProps {
   onSelect: (activity: string) => void;
 }
 
+const SECTIONS = [...ACTIVITY_CATEGORIES, { key: 'all', label: '顯示全部', activities: ALL_ACTIVITIES }];
+
 export function ActivityPicker({ selected, onSelect }: ActivityPickerProps) {
   const { colors } = useTheme();
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
-  const toggleCategory = (key: string) => {
-    setExpandedKey(prev => (prev === key ? null : key));
-  };
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.surface }]}>
-      {ACTIVITY_CATEGORIES.map(category => {
-        const isExpanded = expandedKey === category.key;
+    <RuledTable>
+      {SECTIONS.map(({ key, label, activities }, i) => {
+        const expanded = expandedKey === key;
+        // Keep the choice visible once its section is closed.
+        const chosen = !expanded && key !== 'all' && selected && activities.includes(selected) ? selected : null;
         return (
-          <View key={category.key}>
+          <View key={key} style={i > 0 && { borderTopWidth: 1, borderTopColor: colors.rule }}>
             <PressableScale scaleTo={Press.card}
-              style={[styles.categoryRow, { borderBottomColor: colors.divider }]}
-              onPress={() => toggleCategory(category.key)}
+              style={styles.header}
+              onPress={() => setExpandedKey(expanded ? null : key)}
               accessibilityRole="button"
-              accessibilityLabel={category.label}
-              accessibilityState={{ expanded: isExpanded }}
+              accessibilityLabel={label}
+              accessibilityState={{ expanded }}
             >
-              <Text style={[styles.categoryLabel, { color: colors.foreground }]}>
-                {category.label}
+              <Text style={[Typography.cellValue, styles.label, { color: key === 'all' ? colors.muted : colors.foreground }]}>
+                {label}
               </Text>
-              <Chevron expanded={isExpanded} size={14} color={colors.muted} />
+              {chosen ? <Text style={[Typography.dateSummary, { color: colors.primary }]}>{chosen}</Text> : null}
+              <Chevron expanded={expanded} size={14} color={colors.muted} />
             </PressableScale>
-            {isExpanded && (
-              <View style={styles.chipGrid}>
-                {category.activities.map(activity => {
+            {expanded && (
+              <View style={styles.chips}>
+                {activities.map(activity => {
                   const isSelected = selected === activity;
                   return (
                     <PressableScale
                       key={activity}
                       style={[
                         styles.chip,
-                        {
-                          backgroundColor: isSelected ? colors.primary : colors.background,
-                        },
+                        { borderColor: isSelected ? colors.stamp : colors.line },
+                        isSelected && { backgroundColor: colors.stamp },
                       ]}
                       onPress={() => onSelect(activity)}
                       accessibilityRole="button"
                       accessibilityLabel={activity}
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <Text style={[
-                        styles.chipText,
-                        { color: isSelected ? colors.white : colors.foreground },
-                      ]}>
+                      <Text style={[Typography.dateSummary, { color: isSelected ? colors.onStamp : colors.foreground }]}>
                         {activity}
                       </Text>
                     </PressableScale>
@@ -73,88 +70,33 @@ export function ActivityPicker({ selected, onSelect }: ActivityPickerProps) {
           </View>
         );
       })}
-
-      {/* Show all */}
-      <PressableScale scaleTo={Press.card}
-        style={[styles.categoryRow, styles.categoryRowLast]}
-        onPress={() => toggleCategory('all')}
-        accessibilityRole="button"
-        accessibilityLabel="顯示全部"
-        accessibilityState={{ expanded: expandedKey === 'all' }}
-      >
-        <Text style={[styles.categoryLabel, { color: colors.muted }]}>
-          顯示全部
-        </Text>
-        <Chevron expanded={expandedKey === 'all'} size={14} color={colors.muted} />
-      </PressableScale>
-      {expandedKey === 'all' && (
-        <View style={styles.chipGrid}>
-          {ALL_ACTIVITIES.map(activity => {
-            const isSelected = selected === activity;
-            return (
-              <PressableScale
-                key={activity}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: isSelected ? colors.primary : colors.background,
-                  },
-                ]}
-                onPress={() => onSelect(activity)}
-                accessibilityRole="button"
-                accessibilityLabel={activity}
-                accessibilityState={{ selected: isSelected }}
-              >
-                <Text style={[
-                  styles.chipText,
-                  { color: isSelected ? colors.white : colors.foreground },
-                ]}>
-                  {activity}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
-      )}
-    </View>
+    </RuledTable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xs,
-  },
-  categoryRow: {
+  header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.lg,
-    borderBottomWidth: 1,
+    gap: Spacing.md,
+    minHeight: 50,
+    paddingHorizontal: 14,
   },
-  categoryRowLast: {
-    borderBottomWidth: 0,
+  label: {
+    flex: 1,
   },
-  categoryLabel: {
-    fontFamily: Fonts.outfitSemiBold,
-    fontSize: 17,
-  },
-  chipGrid: {
+  chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.sm,
-    paddingVertical: Spacing.md,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
   },
   chip: {
-    borderRadius: Radius.lg,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
     minHeight: 44,
+    paddingHorizontal: 14,
     justifyContent: 'center',
-  },
-  chipText: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 13,
+    borderWidth: 1,
+    borderRadius: Radius.sm,
   },
 });

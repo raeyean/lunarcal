@@ -79,6 +79,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   label: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
   },
 });

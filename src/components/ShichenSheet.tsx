@@ -148,14 +148,14 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   closeGlyph: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
   scroll: {
     flexGrow: 0,
   },
   explain: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 15,
     lineHeight: 24,
     marginBottom: Spacing.lg,
@@ -170,25 +170,25 @@ const styles = StyleSheet.create({
     width: 80,
   },
   shichenName: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
     lineHeight: 22,
   },
   shichenLabel: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 11,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     marginTop: 1,
   },
   rowMid: {
     flex: 1,
   },
   range: {
-    fontFamily: Fonts.interSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 13,
   },
   ganzhi: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 11,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     marginTop: 2,
   },
   luckChip: {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   luckText: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 14,
   },
 });

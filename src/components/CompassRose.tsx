@@ -61,7 +61,7 @@ export function CompassRose({ directions, size = 200 }: CompassRoseProps) {
               fontSize={11}
               fill={colors.muted}
               textAnchor="middle"
-              fontFamily={Fonts.outfitBold}
+              fontFamily={Fonts.bold}
             >
               {t as string}
             </SvgText>
@@ -82,7 +82,7 @@ export function CompassRose({ directions, size = 200 }: CompassRoseProps) {
                 fontSize={11}
                 fill={colors.onPrimary}
                 textAnchor="middle"
-                fontFamily={Fonts.outfitBold}
+                fontFamily={Fonts.bold}
               >
                 {name[0]}
               </SvgText>

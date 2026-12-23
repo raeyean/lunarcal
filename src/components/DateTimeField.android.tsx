@@ -64,14 +64,14 @@ export function DateTimeField({
 const styles = StyleSheet.create({
   field: {
     borderWidth: StyleSheet.hairlineWidth * 2,
-    borderRadius: 8,
+    borderRadius: 2,
     paddingHorizontal: 12,
     paddingVertical: 8,
     minHeight: 40,
     justifyContent: 'center',
   },
   text: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 16,
   },
 });

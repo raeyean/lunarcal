@@ -127,7 +127,7 @@ No navigation library. App.tsx manages screen state directly:
 - **Motion**: tokens in `src/constants/motion.ts`, use `useMotion()` for reduced-motion-aware configs.
 - **API data**: `src/api/hooks.ts` TanStack Query hooks; base URL from `EXPO_PUBLIC_API_TRIGGER_URL` env var, falls back to production URL
 - **Shared schemas**: Zod schemas in `packages/shared/src/schemas/` are the source of truth for API shapes — both API routes and mobile client import from there
-- **Fonts**: Outfit (headings) and Inter (body) loaded in App.tsx via `useFonts`; all components assume fonts are loaded before rendering
+- **Fonts**: Noto Serif TC, subset to the characters the app can show (`assets/fonts`), loaded in App.tsx via `useFonts`. After adding text with new characters, run `npm run build:fonts` (needs `brew install harfbuzz`), or those characters fall back to the system font
 
 ## Platform Notes
 

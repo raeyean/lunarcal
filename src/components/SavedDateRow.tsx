@@ -69,7 +69,7 @@ export function SavedDateRow({ item, onPress, onEdit, onDelete }: Props) {
       {...webProps}
       onPress={onPress}
       onLongPress={handleLongPress}
-      style={[styles.row, isWeb && styles.rowWeb, { backgroundColor: colors.surface, borderColor: colors.line }]}
+      style={[styles.row, isWeb && styles.rowWeb, { backgroundColor: colors.surface, borderColor: colors.rule }]}
       accessibilityRole="button"
       accessibilityLabel={`${item.label} ${item.solarDate}${compat ? ` ${compat.stars} 星 ${compat.reasonText}` : ''}`}
       accessibilityActions={[{ name: 'magicTap', label: '編輯或刪除' }]}
@@ -124,11 +124,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderWidth: 1,
-    borderRadius: 10,
     marginBottom: 8,
   },
   left: { flex: 1 },
-  label: { ...Typography.bodyMedium, fontSize: 14 },
+  label: { ...Typography.dateSummary },
   date: { ...Typography.subtitle, marginTop: 2 },
   starsRow: { flexDirection: 'row', alignItems: 'center' },
   rowWeb: { paddingRight: 52 },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Dimensions } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import { useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -21,6 +21,24 @@ const CLAIM_THRESHOLD = 24;
 // horizontal (roughly 2:1) to become a swipe.
 const FAIL_Y_THRESHOLD = 12;
 
+const IS_WEB = Platform.OS === 'web';
+
+/**
+ * Browsers still send a click to the element under the pointer when a drag ends,
+ * which would open the table cell the swipe started on. Native touches are
+ * cancelled by the pan, so only web needs this.
+ */
+function blockClickAfterDrag() {
+  const block = (e: MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  window.addEventListener('click', block, { capture: true });
+  // The click follows `pointerup` in the same task.
+  const release = () => setTimeout(() => window.removeEventListener('click', block, { capture: true }), 0);
+  window.addEventListener('pointerup', release, { once: true });
+}
+
 interface SwipeConfig {
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
@@ -41,7 +59,7 @@ interface SwipeConfig {
  * centre panel sits at 0.
  *
  * #29: a commit slides `x` to the neighbour's resting offset and, at the same
- * moment, writes `commit` so the incoming panel plays its entrance during the
+ * moment, writes `commit` so the incoming panel's moon changes phase during the
  * slide. When the parent then moves the centre date, the incoming panel keeps
  * its slot (and its mounted instance), so `x` is already correct and there is
  * nothing to reset — no flicker, no replay. The gesture stays blocked until
@@ -101,6 +119,9 @@ export function useSwipeGesture({ onSwipeLeft, onSwipeRight, slot }: SwipeConfig
       Gesture.Pan()
         .activeOffsetX([-CLAIM_THRESHOLD, CLAIM_THRESHOLD])
         .failOffsetY([-FAIL_Y_THRESHOLD, FAIL_Y_THRESHOLD])
+        .onStart(() => {
+          if (IS_WEB) scheduleOnRN(blockClickAfterDrag);
+        })
         .onUpdate(e => {
           if (isAnimating.get()) return;
           x.set(-centerSlot.get() * SCREEN_WIDTH + e.translationX);

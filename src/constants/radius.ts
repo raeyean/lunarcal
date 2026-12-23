@@ -1,8 +1,9 @@
+/** Near-square corners, like a printed almanac page. */
 export const Radius = {
-  sm: 6,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 2,
+  md: 2,
+  lg: 2,
+  xl: 4,
   pill: 999,
 } as const;
 

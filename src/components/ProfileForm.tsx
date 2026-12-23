@@ -13,6 +13,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Typography, Fonts } from '../constants/typography';
 import type { BirthProfile } from '@lunarcal/shared';
 import type { ProfileInput } from '../utils/profileStorage';
+import { Button } from './Button';
 import { PressableScale } from './PressableScale';
 
 interface Props {
@@ -165,14 +166,14 @@ export function ProfileForm({ visible, initial, onCancel, onSubmit }: Props) {
                   styles.genderBtn,
                   {
                     borderColor: colors.line,
-                    backgroundColor: selected ? colors.primary : colors.surface,
+                    backgroundColor: selected ? colors.stamp : colors.surface,
                   },
                 ]}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 accessibilityLabel={`性別 ${lbl}`}
               >
-                <Text style={{ fontFamily: Fonts.interMedium, color: selected ? colors.onPrimary : colors.foreground }}>{lbl}</Text>
+                <Text style={{ fontFamily: Fonts.regular, color: selected ? colors.onStamp : colors.foreground }}>{lbl}</Text>
               </PressableScale>
             );
           })}
@@ -181,27 +182,13 @@ export function ProfileForm({ visible, initial, onCancel, onSubmit }: Props) {
         {error && <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>}
 
         <View style={styles.actions}>
-          <PressableScale
-            onPress={onCancel}
-            style={[styles.btn, styles.btnGhost, { borderColor: colors.line }]}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.btnLabel, { color: colors.foreground }]}>取消</Text>
-          </PressableScale>
-          <PressableScale
+          <Button label="取消" variant="outline" onPress={onCancel} style={styles.btn} />
+          <Button
+            label={submitting ? '儲存中…' : '儲存'}
             onPress={handleSubmit}
             disabled={submitting}
-            style={[
-              styles.btn,
-              styles.btnPrimary,
-              { backgroundColor: colors.primary, opacity: submitting ? 0.6 : 1 },
-            ]}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.btnLabel, { color: colors.onPrimary }]}>
-              {submitting ? '儲存中…' : '儲存'}
-            </Text>
-          </PressableScale>
+            style={styles.btn}
+          />
         </View>
       </SafeAreaView>
     </Modal>
@@ -228,12 +215,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 10,
   },
   actions: { flexDirection: 'row', marginTop: 32, gap: 12 },
-  btn: { flex: 1, padding: 14, borderRadius: 12, alignItems: 'center' },
-  btnLabel: { ...Typography.toggleActive },
-  btnGhost: { borderWidth: 1 },
-  btnPrimary: {},
+  btn: { flex: 1 },
   error: { ...Typography.subtitle, marginTop: 12 },
 });

@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   label: {
-    fontFamily: Fonts.interMedium,
+    fontFamily: Fonts.regular,
     fontSize: 11,
     letterSpacing: 2,
   },
@@ -57,14 +57,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   pillarLabel: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 10,
   },
   pillarValue: {
     ...Typography.heroGanzhi,
   },
   subtitle: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 11,
   },
 });
