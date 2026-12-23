@@ -1,5 +1,5 @@
 /// <reference path="../types/lunar-javascript.d.ts" />
-import { Solar } from 'lunar-javascript';
+import { LunarUtil, Solar } from 'lunar-javascript';
 import { getSpecialEvents } from '../data/specialEvents';
 import { getDeityDay, type DeityDay } from '../data/deityDays';
 import { dayYi, dayJi } from '../data/activityNames';
@@ -32,7 +32,7 @@ export interface ShichenSlot {
   name: string;
   range: string;
   label: string;
-  luck: '吉' | '凶' | '中';
+  luck: '吉' | '凶';
   ganzhi: string;
 }
 
@@ -115,16 +115,6 @@ const SHICHEN_NAMES = [
 const STEM_ELEMENT = ['木','木','火','火','土','土','金','金','水','水'];
 const SHICHEN_START_STEM = [0, 2, 4, 6, 8, 0, 2, 4, 6, 8];
 
-function dayHash(year: number, month: number, day: number): number {
-  const s = `${year}-${month}-${day}`;
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
-}
-
 function moonPhase(year: number, month: number, day: number): number {
   const synodic = 29.530588;
   const ref = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
@@ -133,14 +123,21 @@ function moonPhase(year: number, month: number, day: number): number {
   return phaseDays / synodic;
 }
 
-function buildShichen(dayGanzhi: string, seed: number): ShichenSlot[] {
-  const stemIdx = TIANGAN.indexOf(dayGanzhi[0] ?? '');
-  const startStem = stemIdx >= 0 ? SHICHEN_START_STEM[stemIdx % 10] : 0;
+/**
+ * The day's twelve 時辰, with luck from the 天神 on duty: 黃道 hours are 吉 and
+ * 黑道 hours are 凶, six of each. Same result as `Lunar.getTimes()`, read from
+ * the library's tables because `getTimes()` builds 13 Lunar objects per day.
+ */
+function buildShichen(dayGanzhi: string): ShichenSlot[] {
+  const startStem = SHICHEN_START_STEM[TIANGAN.indexOf(dayGanzhi[0])];
+  const offset = LunarUtil.ZHI_TIAN_SHEN_OFFSET[dayGanzhi[1]];
   return SHICHEN_NAMES.map((s, i) => {
-    const r = (seed >> ((i % 10) * 2)) & 7;
-    const luck: ShichenSlot['luck'] = r < 3 ? '吉' : r < 5 ? '凶' : '中';
-    const ganzhi = TIANGAN[(startStem + i) % 10] + DIZHI[i];
-    return { ...s, luck, ganzhi };
+    const tianShen = LunarUtil.TIAN_SHEN[(i + offset) % 12 + 1];
+    return {
+      ...s,
+      luck: LunarUtil.TIAN_SHEN_TYPE_LUCK[LunarUtil.TIAN_SHEN_TYPE[tianShen]],
+      ganzhi: TIANGAN[(startStem + i) % 10] + DIZHI[i],
+    };
   });
 }
 
@@ -217,7 +214,6 @@ export function getDayData(year: number, month: number, day: number, currentMont
   const deity = lunarMonth > 0 ? getDeityDay(lunarMonth, lunarDay) : null;
   const phase = moonPhase(year, month, day);
   const dayGanzhi = lunar.getDayInGanZhi();
-  const seed = dayHash(year, month, day);
   const stemIdx = TIANGAN.indexOf(dayGanzhi[0] ?? '');
   const wuxingChar = stemIdx >= 0 ? STEM_ELEMENT[stemIdx] : (wuxing[0] ?? '');
   const xingxiu = (lunar.getXiu() ?? '').slice(0, 1);
@@ -239,8 +235,8 @@ export function getDayData(year: number, month: number, day: number, currentMont
     陽貴: lunar.getDayPositionYangGuiDesc(),
     陰貴: lunar.getDayPositionYinGuiDesc(),
   };
-  const shichen = buildShichen(dayGanzhi, seed);
-  const luckyHours = shichen.filter(s => s.luck === '吉').slice(0, 4);
+  const shichen = buildShichen(dayGanzhi);
+  const luckyHours = shichen.filter(s => s.luck === '吉');
   const pengzu = [pengzuGan, pengzuZhi].filter(Boolean) as string[];
 
   return {
