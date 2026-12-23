@@ -9,7 +9,8 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { LightColors, DarkColors } from '../constants/colors';
+import { paletteFor } from '../constants/colors';
+import { useTheme } from '../context/ThemeContext';
 import { Duration, EASE_OUT } from '../constants/motion';
 import { useMotion } from '../hooks/useMotion';
 import { usePanelEntrance } from '../hooks/usePanelEntrance';
@@ -43,6 +44,7 @@ interface MoonProps {
  */
 export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, theme = 'light' }: MoonProps) {
   const { reduced } = useMotion();
+  const { style } = useTheme();
   const restPhase = heldPhase ?? phase;
   const [t, setT] = useState(restPhase);
   const tRef = useRef(restPhase);
@@ -100,7 +102,7 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
   const bleed = R * GLOW;
   const canvas = size + 2 * bleed;
 
-  const palette = theme === 'dark' ? DarkColors : LightColors;
+  const palette = paletteFor(style, theme === 'dark');
   const lightColor = palette.moonSurface;
   const shadowColor = palette.moonShadow;
   const rim = palette.moonRim;

@@ -11,10 +11,28 @@ export const Fonts = {
   black: 'NotoSerifTC_900Black',
 } as const;
 
+/**
+ * Fonts of the 簡約 pages: Outfit for figures and headings, Inter for text. They
+ * are cut down to Latin characters, so Chinese text uses the system font.
+ */
+export const SimpleFonts = {
+  regular: 'Inter_500Medium',
+  strong: 'Inter_600SemiBold',
+  bold: 'Outfit_700Bold',
+  black: 'Outfit_800ExtraBold',
+} as const;
+
+/** Fonts for a component that appears in both styles. */
+export type FontSet = Record<keyof typeof Fonts, string>;
+
 export const FONT_ASSETS = {
   [Fonts.regular]: require('../../assets/fonts/NotoSerifTC_400Regular.ttf'),
   [Fonts.bold]: require('../../assets/fonts/NotoSerifTC_700Bold.ttf'),
   [Fonts.black]: require('../../assets/fonts/NotoSerifTC_900Black.ttf'),
+  [SimpleFonts.regular]: require('../../assets/fonts/Inter_500Medium.ttf'),
+  [SimpleFonts.strong]: require('../../assets/fonts/Inter_600SemiBold.ttf'),
+  [SimpleFonts.bold]: require('../../assets/fonts/Outfit_700Bold.ttf'),
+  [SimpleFonts.black]: require('../../assets/fonts/Outfit_800ExtraBold.ttf'),
 };
 
 /**

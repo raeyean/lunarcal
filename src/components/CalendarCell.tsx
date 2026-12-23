@@ -1,37 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Animated, {
-  Easing,
-  Keyframe,
-  ReduceMotion,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useTheme } from '../context/ThemeContext';
 import { Typography, Fonts } from '../constants/typography';
-import { Duration, Offset } from '../constants/motion';
-import { useMotion } from '../hooks/useMotion';
+import { useCellSelection } from '../hooks/useCellSelection';
+import { dayCellLabel, isNewOrFullMoon } from '../utils/calendarCell';
 import { PressableScale } from './PressableScale';
 import { Moon } from './Moon';
 import { SelectionBurst } from './SelectionBurst';
 import type { DayData } from '../utils/lunar';
-
-/**
- * Selection pop: scale 0.55 -> 1 with the prototype's overshoot curve
- * (cubic-bezier(.34,1.56,.64,1)) plus a quick opacity fade-in.
- */
-const popEntering = new Keyframe({
-  0: { opacity: 0, transform: [{ scale: Offset.cellPopScaleFrom }] },
-  30: { opacity: 1 },
-  100: {
-    opacity: 1,
-    transform: [{ scale: 1 }],
-    easing: Easing.bezier(0.34, 1.56, 0.64, 1),
-  },
-})
-  .duration(Duration.cellPop)
-  .reduceMotion(ReduceMotion.System);
-
-/** Half a day as a fraction of the lunar cycle, so each 朔 and 望 marks one day. */
-const HALF_DAY = 0.5 / 29.530588;
 
 interface CalendarCellProps {
   dayData: DayData;
@@ -42,14 +19,6 @@ interface CalendarCellProps {
 
 function CalendarCellInner({ dayData, isActive, isToday, onSelectDay }: CalendarCellProps) {
   const { colors, isDark } = useTheme();
-  const { reduced } = useMotion();
-  // Set in onPress so only user-initiated selection can trigger the burst.
-  const pressedByUser = React.useRef(false);
-  const [bursting, setBursting] = React.useState(false);
-  // Selected from the start (a month step or a jump): show it as is. The pop is
-  // for cells the user selects.
-  const [preselected, setPreselected] = React.useState(isActive);
-
   const { solar, lunar, jieqi, festivalShort, phase } = dayData;
   const { day } = solar;
   const event = jieqi || festivalShort;
@@ -57,21 +26,8 @@ function CalendarCellInner({ dayData, isActive, isToday, onSelectDay }: Calendar
   const lunarText = event || (lunar.dayNum === 1 ? `${lunar.monthCn}月` : lunar.dayCn);
   const special = !!event || lunar.dayNum === 1 || lunar.dayNum === 15;
 
-  const handlePress = React.useCallback(() => {
-    pressedByUser.current = true;
-    onSelectDay(day);
-  }, [onSelectDay, day]);
-  const handleBurstDone = React.useCallback(() => setBursting(false), []);
-
-  React.useEffect(() => {
-    if (isActive) {
-      if (pressedByUser.current && special && !reduced) setBursting(true);
-    } else {
-      pressedByUser.current = false;
-      setBursting(false);
-      setPreselected(false);
-    }
-  }, [isActive, special, reduced]);
+  const select = React.useCallback(() => onSelectDay(day), [onSelectDay, day]);
+  const { press, bursting, endBurst, entering } = useCellSelection(isActive, special, select);
 
   const color = isActive
     ? colors.onStamp
@@ -93,20 +49,17 @@ function CalendarCellInner({ dayData, isActive, isToday, onSelectDay }: Calendar
     return <View style={[styles.container, styles.dimmed]}>{text}</View>;
   }
 
-  const showMoon = Math.min(phase, 1 - phase) < HALF_DAY || Math.abs(phase - 0.5) < HALF_DAY;
-  const events = [jieqi, festivalShort].filter(Boolean).map(name => ` ${name}`).join('');
-
   return (
     <PressableScale
       style={styles.container}
-      onPress={handlePress}
+      onPress={press}
       accessibilityRole="button"
-      accessibilityLabel={`${solar.month}月${day}日 農曆${lunar.monthCn}月${lunar.dayCn}${events}`}
+      accessibilityLabel={dayCellLabel(dayData)}
       accessibilityState={{ selected: isActive }}
     >
       {isActive ? (
         <Animated.View
-          entering={preselected ? undefined : popEntering}
+          entering={entering}
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.stamp }]}
         />
       ) : null}
@@ -114,9 +67,9 @@ function CalendarCellInner({ dayData, isActive, isToday, onSelectDay }: Calendar
         <View style={[StyleSheet.absoluteFill, styles.today, { borderColor: colors.primary }]} />
       ) : null}
       {bursting ? (
-        <SelectionBurst colorA={colors.primary} colorB={colors.accent} onDone={handleBurstDone} />
+        <SelectionBurst colorA={colors.primary} colorB={colors.accent} onDone={endBurst} />
       ) : null}
-      {showMoon ? (
+      {isNewOrFullMoon(phase) ? (
         <View style={styles.miniMoon}>
           <Moon phase={phase} size={11} theme={isActive || isDark ? 'dark' : 'light'} />
         </View>

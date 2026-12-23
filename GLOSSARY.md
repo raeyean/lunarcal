@@ -45,3 +45,9 @@ _Avoid_: Hour score, 中 (as a grade)
 **Clash Animal** (沖):
 The zodiac animal whose earthly branch is opposite the day's branch. People born in that animal's year are advised to be cautious that day, and the 擇吉 finder leaves such days out for them.
 _Avoid_: Clash zodiac, 冲 (simplified)
+
+### App
+
+**Style** (風格):
+How the app looks, chosen in 設定: 通書, a printed almanac page, or 簡約, plain pages led by the Lunar Date. It changes the pages of 日 and 月 and the colours everywhere, never the data. Light and dark mode are a separate choice.
+_Avoid_: Theme (which means light or dark), skin, old UI
