@@ -219,7 +219,7 @@ export function AlmanacDay({
   const maxColumns = Math.min(MAX_YIJI_COLUMNS, Math.floor(cellInner / YIJI_COLUMN));
 
   const todayEvents = [day.festivalShort, day.deity?.deity].filter(Boolean).join(' ');
-  const luckyNames = shichen.filter(s => s.luck === '吉').map(s => s.name).join('、');
+  const luckyNames = day.luckyHours.map(s => s.name).join('、');
 
   const items = useMemo((): ActivityMeaning[] | undefined => {
     switch (sheet) {
@@ -292,7 +292,7 @@ export function AlmanacDay({
             onPress={() => open('shichen')}
             style={styles.hours}
             accessibilityRole="button"
-            accessibilityLabel={`吉時：${luckyNames || '無'}`}
+            accessibilityLabel={`吉時：${luckyNames}`}
             accessibilityHint="查看十二時辰"
           >
             {shichen.map((s, i) => {
