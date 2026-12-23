@@ -317,7 +317,7 @@ export function EditorialDaily({
           </PressableScale>
         </View>
         <View style={styles.luckyGrid}>
-          {(day.luckyHours.length > 0 ? day.luckyHours : day.shichen.slice(0, 4)).map(s => (
+          {day.luckyHours.map(s => (
             <View
               key={s.name}
               style={[styles.luckyCell, { backgroundColor: colors.surface, borderColor: colors.line }]}
