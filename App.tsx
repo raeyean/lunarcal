@@ -12,6 +12,7 @@ import { queryClient } from './src/api/queryClient';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
 import { CalendarScreen } from './src/screens/CalendarScreen';
 import { DailyDetailScreen } from './src/screens/DailyDetailScreen';
 import { BottomTabBar } from './src/components/BottomTabBar';
@@ -33,6 +34,11 @@ import { ActionMenuHost } from './src/components/ActionMenu';
 import { LightColors, DarkColors } from './src/constants/colors';
 import { FONT_ASSETS } from './src/constants/typography';
 import { useAuspiciousSearch } from './src/hooks/useAuspiciousSearch';
+
+// Keep the splash up until the first page is laid out. Otherwise the screen is
+// white while the fonts and the saved theme load.
+SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ fade: true, duration: 200 });
 
 function AppContent() {
   const { colors, isDark } = useTheme();
@@ -157,7 +163,11 @@ function AppContent() {
   }, [jumpTo, changeTab]);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={[styles.container, { backgroundColor: colors.background }]}
+      onLayout={SplashScreen.hide}
+    >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ErrorBoundary>
         {/* Each screen fades in its own content; the band stays still. */}

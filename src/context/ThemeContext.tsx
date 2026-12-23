@@ -19,16 +19,18 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('system');
+  // null until the saved mode is read, so the app never draws in the wrong theme first.
+  const [mode, setModeState] = useState<ThemeMode | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(THEME_STORAGE_KEY)
       .then(saved => {
-        if (saved === 'light' || saved === 'dark' || saved === 'system') {
-          setModeState(saved);
-        }
+        setModeState(saved === 'light' || saved === 'dark' ? saved : 'system');
       })
-      .catch(err => console.warn('Failed to load theme preference:', err));
+      .catch(err => {
+        console.warn('Failed to load theme preference:', err);
+        setModeState('system');
+      });
   }, []);
 
   const setMode = useCallback((newMode: ThemeMode) => {
@@ -46,10 +48,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [isDark, setMode]);
 
   const value = useMemo(
-    () => ({ colors, mode, isDark, setMode, toggleTheme }),
+    () => ({ colors, mode: mode ?? 'system', isDark, setMode, toggleTheme }),
     [colors, mode, isDark, setMode, toggleTheme],
   );
 
+  if (mode === null) return null;
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
