@@ -4,7 +4,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Switch,
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +14,7 @@ import type { BirthProfile } from '@lunarcal/shared';
 import type { ProfileInput } from '../utils/profileStorage';
 import { Button } from './Button';
 import { PressableScale } from './PressableScale';
+import { ThemedSwitch } from './ThemedSwitch';
 
 interface Props {
   visible: boolean;
@@ -133,7 +133,7 @@ export function ProfileForm({ visible, initial, onCancel, onSubmit }: Props) {
             <Text style={[styles.toggleHint, { color: colors.muted }]}>
               {timeKnown ? '已知' : '未知'}
             </Text>
-            <Switch
+            <ThemedSwitch
               value={timeKnown}
               onValueChange={setTimeKnown}
               accessibilityLabel="出生時辰是否已知"
