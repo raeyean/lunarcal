@@ -48,7 +48,12 @@ export function SimpleMonthDetails({ dayData, weeks, legendOpen, onToggleLegend,
       </View>
       {legendOpen ? <Legend /> : null}
       {deityDays.length > 0 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.stripScroll}
+          contentContainerStyle={styles.strip}
+        >
           {deityDays.map(d => {
             const { deity, kind } = d.deity!;
             const hue = deityColor(kind, colors);
@@ -200,6 +205,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
+  },
+  stripScroll: {
+    // A horizontal ScrollView grows by default, which stretched the cards on tall screens.
+    flexGrow: 0,
   },
   strip: {
     paddingHorizontal: Spacing.xl,

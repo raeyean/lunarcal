@@ -46,7 +46,10 @@ export function ShichenSheet({ visible, shichen, onClose }: ShichenSheetProps) {
         toValue: 300,
         duration: 200,
         useNativeDriver: true,
-      }).start(() => setModalVisible(false));
+      }).start(({ finished }) => {
+        // Opening interrupts this, and must not hide the sheet again.
+        if (finished) setModalVisible(false);
+      });
     }
   }, [visible]);
 
@@ -56,7 +59,7 @@ export function ShichenSheet({ visible, shichen, onClose }: ShichenSheetProps) {
     luck === '吉' ? colors.primaryLight : colors.badgeBg;
 
   return (
-    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent>
+    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.container}>
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={[styles.overlay, { backgroundColor: colors.overlay }]} />

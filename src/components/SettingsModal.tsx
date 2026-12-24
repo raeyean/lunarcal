@@ -112,7 +112,7 @@ export function SettingsModal({ visible, onClose, onOpenDeityList }: SettingsMod
   pickerDate.setHours(settings.hour, settings.minute, 0, 0);
 
   return (
-    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent>
+    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.container}>
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={[styles.overlay, { backgroundColor: colors.overlay }]} />
