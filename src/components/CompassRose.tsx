@@ -7,9 +7,22 @@ import { Fonts, type FontSet } from '../constants/typography';
 interface CompassRoseProps {
   /** keyed by 財神/喜神/福神/陽貴/陰貴 → cardinal name (e.g. "正北") */
   directions: Record<string, string>;
-  size?: number;
   fonts?: FontSet;
 }
+
+const SIZE = 240;
+const MARKER_RADIUS = 12;
+/**
+ * How far from the centre each marker sits, as a share of the ring's radius, for
+ * one, two or three gods in the same direction. The first god is the outermost.
+ * With these, no two markers touch on any of the ten 天干 the directions depend
+ * on, including two pairs in neighbouring directions (壬).
+ */
+const MARKER_DISTANCES: Record<number, readonly number[]> = {
+  1: [0.55],
+  2: [0.68, 0.38],
+  3: [0.79, 0.51, 0.23],
+};
 
 const DIR_ANGLES: Record<string, number> = {
   正北: 0, 北: 0, '東北': 45, 正東: 90, 東: 90,
@@ -18,9 +31,9 @@ const DIR_ANGLES: Record<string, number> = {
 };
 
 /** Editorial compass rose used by the Daily / Detail views. */
-export function CompassRose({ directions, size = 200, fonts = Fonts }: CompassRoseProps) {
+export function CompassRose({ directions, fonts = Fonts }: CompassRoseProps) {
   const { colors } = useTheme();
-  const cx = size / 2, cy = size / 2, r = size * 0.39;
+  const cx = SIZE / 2, cy = SIZE / 2, r = SIZE * 0.39;
   const items = Object.entries(directions);
   const markerColors = [colors.primary, colors.accent, colors.deityShen, colors.deityDao, colors.info];
 
@@ -35,7 +48,7 @@ export function CompassRose({ directions, size = 200, fonts = Fonts }: CompassRo
       accessibilityRole="image"
       accessibilityLabel={a11yLabel}
     >
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
         <Circle cx={cx} cy={cy} r={r} fill="none" stroke={colors.line} strokeWidth={1} />
         <Circle cx={cx} cy={cy} r={r * 0.66} fill="none" stroke={colors.lineSoft} strokeWidth={0.5} />
         {[0, 45, 90, 135, 180, 225, 270, 315].map(a => {
@@ -69,12 +82,14 @@ export function CompassRose({ directions, size = 200, fonts = Fonts }: CompassRo
         {items.map(([name, dir], i) => {
           const a = DIR_ANGLES[dir] ?? 0;
           const rad = ((a - 90) * Math.PI) / 180;
-          const x = cx + Math.cos(rad) * (r * 0.55);
-          const y = cy + Math.sin(rad) * (r * 0.55);
+          const sharing = items.filter(([, other]) => other === dir);
+          const distance = r * MARKER_DISTANCES[sharing.length][sharing.findIndex(([other]) => other === name)];
+          const x = cx + Math.cos(rad) * distance;
+          const y = cy + Math.sin(rad) * distance;
           const fill = markerColors[i % markerColors.length];
           return (
             <G key={name}>
-              <Circle cx={x} cy={y} r={14} fill={fill} opacity={0.92} />
+              <Circle cx={x} cy={y} r={MARKER_RADIUS} fill={fill} opacity={0.92} />
               <SvgText
                 x={x}
                 y={y + 4}
