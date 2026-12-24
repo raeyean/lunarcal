@@ -9,7 +9,7 @@ import {
   toTraditionalZodiac,
 } from '../index';
 // App code with no React Native imports; plain functions and data.
-import { scanChunk } from '../../../../src/utils/auspiciousScan';
+import { findDays } from '../../../../src/utils/auspiciousScan';
 import { getEventDescription } from '../../../../src/data/eventDescriptions';
 
 const sorted = (xs: Iterable<string>) => [...new Set(xs)].sort();
@@ -53,13 +53,12 @@ describe('Clash Animal in traditional characters (#52)', () => {
 
   it.each(['馬', '龍', '雞', '豬'])('the 擇吉 scan leaves out days that clash with %s', (zodiac) => {
     const start = new Date(2026, 0, 1);
-    const end = new Date(2026, 11, 31);
     // 祭祀 is a 宜 on many days, so plenty of candidates clash with each animal.
-    const all = scanChunk('祭祀', null, start, 400, end).results;
+    const all = findDays('祭祀', null, start, 364);
     const clashing = all.filter((r) =>
       toTraditionalZodiac(Solar.fromYmd(r.date.year, r.date.month, r.date.day).getLunar().getDayChongShengXiao()) === zodiac);
     expect(clashing.length).toBeGreaterThan(0);
-    const filtered = scanChunk('祭祀', zodiac, start, 400, end).results;
+    const filtered = findDays('祭祀', zodiac, start, 364);
     expect(filtered.length).toBe(all.length - clashing.length);
   });
 });

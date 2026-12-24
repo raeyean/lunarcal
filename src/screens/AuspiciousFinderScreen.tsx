@@ -16,11 +16,15 @@ import { AuspiciousResultCard } from '../components/AuspiciousResultCard';
 import { Button } from '../components/Button';
 import { PressableScale } from '../components/PressableScale';
 import { RiseIn } from '../components/RiseIn';
-import { RuledRow, RuledTable } from '../components/Ruled';
-import type { AuspiciousSearch } from '../hooks/useAuspiciousSearch';
+import { SegmentedControl } from '../components/SegmentedControl';
+import type { AuspiciousSearch, ResultFilter } from '../hooks/useAuspiciousSearch';
 import { Spacing } from '../constants/spacing';
 
-const RANGE_OPTIONS = [30, 60, 90, 180];
+const RANGE_OPTIONS = [30, 60, 90, 180].map(days => ({
+  value: days,
+  label: `${days} 天`,
+  accessibilityLabel: `${days}天範圍`,
+}));
 const ItemSeparator = () => <View style={styles.separator} />;
 
 interface AuspiciousFinderScreenProps {
@@ -55,35 +59,12 @@ function Form({ search }: { search: AuspiciousSearch }) {
         <ZodiacPicker selected={zodiac} onSelect={search.setZodiac} />
 
         <Text style={[label, styles.nextSection]}>搜索範圍</Text>
-        <RuledTable>
-          <RuledRow first>
-            {RANGE_OPTIONS.map((option, i) => {
-              const selected = range === option;
-              return (
-                <View
-                  key={option}
-                  style={[
-                    styles.rangeCell,
-                    i > 0 && { borderLeftWidth: 1, borderLeftColor: colors.rule },
-                    selected && { backgroundColor: colors.stamp },
-                  ]}
-                >
-                  <PressableScale
-                    style={styles.rangeButton}
-                    onPress={() => search.setRange(option)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${option}天範圍`}
-                    accessibilityState={{ selected }}
-                  >
-                    <Text style={[Typography.dateSummary, { color: selected ? colors.onStamp : colors.foreground }]}>
-                      {option} 天
-                    </Text>
-                  </PressableScale>
-                </View>
-              );
-            })}
-          </RuledRow>
-        </RuledTable>
+        <SegmentedControl
+          accessibilityLabel="搜索範圍"
+          options={RANGE_OPTIONS}
+          selected={range}
+          onSelect={search.setRange}
+        />
       </ScrollView>
 
       <View style={[styles.footerBar, { borderTopColor: colors.line }]}>
@@ -95,11 +76,19 @@ function Form({ search }: { search: AuspiciousSearch }) {
 
 function Results({ search, onSelectDate }: AuspiciousFinderScreenProps) {
   const { colors } = useTheme();
-  const { activity, zodiac, range, results, hasMore, loading, error } = search;
+  const { activity, zodiac, range, results, filter, loading, error } = search;
+  const huangdao = results.filter(result => result.tianShenLuck === '吉');
+  const shown = filter === 'huangdao' ? huangdao : results;
   const summary = [activity, zodiac && `屬${zodiac}`, `${range} 天`].filter(Boolean).join('　');
 
   let body;
-  if (error && !loading) {
+  if (loading) {
+    body = (
+      <View style={styles.empty}>
+        <ActivityIndicator color={colors.primary} accessibilityLabel="搜索中" />
+      </View>
+    );
+  } else if (error) {
     body = (
       <View style={styles.empty}>
         <Text style={[Typography.cardTitle, { color: colors.foreground }]}>搜索失敗</Text>
@@ -107,7 +96,7 @@ function Results({ search, onSelectDate }: AuspiciousFinderScreenProps) {
         <Button label="重試" onPress={search.search} style={styles.retry} />
       </View>
     );
-  } else if (results.length === 0 && !loading) {
+  } else if (results.length === 0) {
     body = (
       <View style={styles.empty}>
         <Text style={[Typography.cardTitle, { color: colors.foreground }]}>找不到吉日</Text>
@@ -117,39 +106,55 @@ function Results({ search, onSelectDate }: AuspiciousFinderScreenProps) {
       </View>
     );
   } else {
+    const filters: { value: ResultFilter; label: string; accessibilityLabel: string }[] = [
+      { value: 'huangdao', label: `黃道吉日 ${huangdao.length}`, accessibilityLabel: `黃道吉日，${huangdao.length} 天` },
+      { value: 'all', label: `全部 ${results.length}`, accessibilityLabel: `全部，${results.length} 天` },
+    ];
     body = (
-      <FlatList
-        data={results}
-        keyExtractor={item => `${item.date.year}-${item.date.month}-${item.date.day}`}
-        renderItem={({ item }) => (
-          <AuspiciousResultCard
-            result={item}
-            matchedActivity={activity!}
-            onPress={() => onSelectDate(item.date.year, item.date.month, item.date.day)}
+      <>
+        <SegmentedControl
+          accessibilityLabel="篩選結果"
+          options={filters}
+          selected={filter}
+          onSelect={search.setFilter}
+          style={styles.filter}
+        />
+        {shown.length === 0 ? (
+          <View style={styles.empty}>
+            <Text style={[Typography.cardTitle, { color: colors.foreground }]}>沒有黃道吉日</Text>
+            <Text style={[Typography.body, styles.emptyText, { color: colors.muted }]}>
+              未來 {range} 天內宜{activity}的日子都是黑道日
+            </Text>
+            <Button label="顯示全部" variant="outline" onPress={() => search.setFilter('all')} style={styles.retry} />
+          </View>
+        ) : (
+          <FlatList
+            // A new list for each filter, so it starts at the top.
+            key={filter}
+            data={shown}
+            keyExtractor={item => `${item.date.year}-${item.date.month}-${item.date.day}`}
+            renderItem={({ item }) => (
+              <AuspiciousResultCard
+                result={item}
+                matchedActivity={activity!}
+                onPress={() => onSelectDate(item.date.year, item.date.month, item.date.day)}
+              />
+            )}
+            contentContainerStyle={styles.list}
+            ItemSeparatorComponent={ItemSeparator}
+            ListHeaderComponent={
+              shown.length > huangdao.length ? (
+                <Text style={[Typography.subtitle, styles.note, { color: colors.muted }]}>
+                  黑道日也宜{activity}，但值日天神為凶
+                </Text>
+              ) : undefined
+            }
+            ListFooterComponent={
+              <Text style={[Typography.subtitle, styles.listFooter, { color: colors.muted }]}>搜索範圍內沒有更多日子</Text>
+            }
           />
         )}
-        contentContainerStyle={styles.list}
-        ItemSeparatorComponent={ItemSeparator}
-        onEndReached={search.loadMore}
-        onEndReachedThreshold={0.3}
-        ListHeaderComponent={
-          <Text style={[Typography.subtitle, styles.count, { color: colors.muted }]}>
-            找到 {results.length} 個吉日{hasMore ? '...' : ''}
-          </Text>
-        }
-        ListFooterComponent={
-          loading ? (
-            <View style={styles.listFooter}>
-              <ActivityIndicator color={colors.primary} />
-              <Text style={[Typography.subtitle, { color: colors.muted }]}>載入更多...</Text>
-            </View>
-          ) : !hasMore ? (
-            <View style={styles.listFooter}>
-              <Text style={[Typography.subtitle, { color: colors.muted }]}>搜索範圍內沒有更多吉日</Text>
-            </View>
-          ) : undefined
-        }
-      />
+      </>
     );
   }
 
@@ -186,14 +191,6 @@ const styles = StyleSheet.create({
   nextSection: {
     marginTop: Spacing.xl,
   },
-  rangeCell: {
-    flex: 1,
-  },
-  rangeButton: {
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   footerBar: {
     paddingHorizontal: 18,
     paddingVertical: Spacing.md,
@@ -214,6 +211,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  filter: {
+    marginHorizontal: 18,
+    marginBottom: Spacing.md,
+  },
   list: {
     paddingHorizontal: 18,
     paddingBottom: Spacing.xl,
@@ -221,13 +222,12 @@ const styles = StyleSheet.create({
   separator: {
     height: 10,
   },
-  count: {
+  note: {
     marginBottom: Spacing.sm,
   },
   listFooter: {
-    alignItems: 'center',
+    textAlign: 'center',
     paddingVertical: Spacing.lg,
-    gap: Spacing.sm,
   },
   empty: {
     flex: 1,

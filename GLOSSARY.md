@@ -42,6 +42,10 @@ _Avoid_: Intercalary month
 Whether one of a day's twelve 時辰 is 吉 or 凶, set by the 天神 on duty in it. The six 黃道 hours are 吉 and the six 黑道 hours are 凶; there is no middle grade.
 _Avoid_: Hour score, 中 (as a grade)
 
+**Huangdao Day** (黃道吉日):
+A day whose 天神 on duty is one of the six 黃道 ones, so its luck is 吉. The other days are 黑道 and their luck is 凶. This is separate from 宜/忌: a 黑道 day can still favour an Activity, so the 擇吉 finder shows 黃道吉日 first and keeps the rest under 全部.
+_Avoid_: Lucky day, 吉日 (for every day the finder returns)
+
 **Clash Animal** (沖):
 The zodiac animal whose earthly branch is opposite the day's branch. People born in that animal's year are advised to be cautious that day, and the 擇吉 finder leaves such days out for them.
 _Avoid_: Clash zodiac, 冲 (simplified)
