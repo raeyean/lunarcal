@@ -13,8 +13,12 @@ import { TodayStamp } from './TodayStamp';
 
 const SHOWN = 3;
 const LINE = 28;
-const PADDING = 9;
-export const DAY_SUMMARY_HEIGHT = LINE * 3 + PADDING * 2;
+/** 宜 and 忌 are separate buttons: the smallest size that taps reliably. */
+const TARGET = 44;
+/** The 忌 target has its own space below the text, so the bottom needs almost none. */
+const PADDING_TOP = 9;
+const PADDING_BOTTOM = 1;
+export const DAY_SUMMARY_HEIGHT = PADDING_TOP + LINE + 2 * TARGET + PADDING_BOTTOM;
 
 interface DaySummaryProps {
   dayData: DayData;
@@ -42,6 +46,7 @@ export function DaySummary({ dayData, onGoToday }: DaySummaryProps) {
           setTerm(kind);
           setOpen(true);
         }}
+        style={styles.target}
         accessibilityRole="button"
         accessibilityLabel={`${name}：${items.join('、') || '無'}`}
         accessibilityHint="查看說明"
@@ -90,7 +95,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: PADDING,
+    paddingTop: PADDING_TOP,
+    paddingBottom: PADDING_BOTTOM,
     paddingHorizontal: 12,
     minHeight: DAY_SUMMARY_HEIGHT,
   },
@@ -101,6 +107,10 @@ const styles = StyleSheet.create({
   },
   lines: {
     flex: 1,
+  },
+  target: {
+    minHeight: TARGET,
+    justifyContent: 'center',
   },
   text: {
     ...Typography.dateSummary,

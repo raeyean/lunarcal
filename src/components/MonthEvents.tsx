@@ -24,7 +24,7 @@ export function MonthEvents({ weeks, width, onSelectDay }: MonthEventsProps) {
         .flat()
         .filter(d => d.isCurrentMonth)
         .flatMap(d =>
-          [...new Set([d.jieqi, d.festivalShort, d.deity?.deity])]
+          [...new Set([d.jieqi, ...d.events])]
             .filter((name): name is string => !!name)
             .map(name => ({ name, day: d.solar.day, month: d.solar.month })),
         ),

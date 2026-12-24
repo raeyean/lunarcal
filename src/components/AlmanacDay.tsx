@@ -116,7 +116,7 @@ export function AlmanacDay({
   const cellInner = (width - 2 * TABLE_MARGIN - 2 * FRAME) / 2 - 2 * YIJI_PADDING - SEAL_SIZE - Spacing.xs;
   const maxColumns = Math.min(MAX_YIJI_COLUMNS, Math.floor(cellInner / YIJI_COLUMN));
 
-  const todayEvents = [day.festivalShort, day.deity?.deity].filter(Boolean).join(' ');
+  const todayEvents = day.events.join(' ');
   const luckyNames = day.luckyHours.map(s => s.name).join('、');
 
   const items = useMemo((): ActivityMeaning[] | undefined => {
