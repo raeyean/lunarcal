@@ -10,6 +10,8 @@ export interface AuspiciousResult {
   ji: string[];
   tianShen: string;
   tianShenType: string;
+  /** 吉 on 黃道 days, 凶 on 黑道 days. */
+  tianShenLuck: string;
 }
 
 export interface ScanResult {
@@ -54,6 +56,7 @@ export function scanChunk(
           ji: dayJi(lunar),
           tianShen: lunar.getDayTianShen(),
           tianShenType: lunar.getDayTianShenType(),
+          tianShenLuck: lunar.getDayTianShenLuck(),
         });
       }
     }
