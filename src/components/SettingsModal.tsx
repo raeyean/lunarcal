@@ -6,7 +6,6 @@ import {
   ScrollView,
   useWindowDimensions,
   TouchableWithoutFeedback,
-  Switch,
   StyleSheet,
   Platform,
   Animated,
@@ -28,6 +27,7 @@ import { Spacing } from '../constants/spacing';
 import { Radius } from '../constants/radius';
 import { PressableScale } from './PressableScale';
 import { StylePicker } from './StylePicker';
+import { ThemedSwitch } from './ThemedSwitch';
 import { Press } from '../constants/motion';
 
 interface SettingsModalProps {
@@ -148,14 +148,7 @@ export function SettingsModal({ visible, onClose, onOpenDeityList }: SettingsMod
 
             <View style={[styles.row, { borderBottomColor: colors.divider }]}>
               <Text style={[styles.rowTitle, { color: colors.foreground }]}>深色模式</Text>
-              <Switch
-                value={isDark}
-                onValueChange={toggleTheme}
-                trackColor={{ true: colors.primary }}
-                accessibilityLabel="深色模式"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: isDark }}
-              />
+              <ThemedSwitch value={isDark} onValueChange={toggleTheme} accessibilityLabel="深色模式" />
             </View>
 
             {/* Local notifications are native-only; hide the controls on web. */}
@@ -170,13 +163,10 @@ export function SettingsModal({ visible, onClose, onOpenDeityList }: SettingsMod
                       農曆初一、十五前一晚提醒
                     </Text>
                   </View>
-                  <Switch
+                  <ThemedSwitch
                     value={settings.enabled}
                     onValueChange={handleToggle}
-                    trackColor={{ true: colors.primary }}
                     accessibilityLabel="初一十五提醒"
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: settings.enabled }}
                   />
                 </View>
 

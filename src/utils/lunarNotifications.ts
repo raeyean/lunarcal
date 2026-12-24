@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Solar, Lunar } from 'lunar-javascript';
 import { getNotificationSettings } from './notificationSettings';
 
@@ -14,6 +15,10 @@ if (Platform.OS !== 'web') {
     }),
   });
 }
+
+const REMINDER_CHANNEL_ID = 'lunar-reminders';
+// expo-notifications creates this one, named "Miscellaneous", for notifications without a channel.
+const FALLBACK_CHANNEL_ID = 'expo_notifications_fallback_notification_channel';
 
 const LUNAR_MONTH_NAMES = [
   '', '正', '二', '三', '四', '五', '六',
@@ -60,7 +65,8 @@ export function getUpcomingLunarDates(): LunarDate[] {
         const eveDate = new Date(solarDate);
         eveDate.setDate(eveDate.getDate() - 1);
 
-        if (eveDate > today) {
+        // Today counts: its reminder may still be ahead. The scheduler skips times already past.
+        if (eveDate >= today) {
           const dayName = lunarDay === 1 ? '初一' : '十五';
           results.push({
             lunarYear,
@@ -95,6 +101,15 @@ export async function requestNotificationPermissions(): Promise<PermissionResult
   return status === 'granted' ? 'granted' : 'denied';
 }
 
+async function setUpReminderChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
+    name: '初一十五提醒',
+    importance: AndroidImportance.HIGH,
+  });
+  await Notifications.deleteNotificationChannelAsync(FALLBACK_CHANNEL_ID);
+}
+
 export async function scheduleAllLunarNotifications(): Promise<void> {
   if (Platform.OS === 'web') return;
   const settings = await getNotificationSettings();
@@ -105,6 +120,8 @@ export async function scheduleAllLunarNotifications(): Promise<void> {
 
   const result = await requestNotificationPermissions();
   if (result !== 'granted') return;
+
+  await setUpReminderChannel();
 
   const dates = getUpcomingLunarDates();
 
@@ -123,6 +140,7 @@ export async function scheduleAllLunarNotifications(): Promise<void> {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: trigger,
+        channelId: REMINDER_CHANNEL_ID,
       },
     });
   }
