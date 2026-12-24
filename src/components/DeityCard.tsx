@@ -84,6 +84,8 @@ const styles = StyleSheet.create({
   },
   glyph: {
     fontSize: 22,
+    lineHeight: 31,
+    includeFontPadding: false,
   },
   body: {
     flex: 1,
@@ -124,6 +126,8 @@ const styles = StyleSheet.create({
   },
   upcomingGlyph: {
     fontSize: 18,
+    lineHeight: 26,
+    includeFontPadding: false,
   },
   upcomingName: {
     fontSize: 14,
