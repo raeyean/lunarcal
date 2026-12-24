@@ -143,6 +143,9 @@ function buildShichen(dayGanzhi: string): ShichenSlot[] {
   });
 }
 
+/** lunar-javascript's name for 財神誕, which is already in SPECIAL_LUNAR_EVENTS (#75). */
+const DUPLICATE_FESTIVAL = '財神節';
+
 export function getDayData(year: number, month: number, day: number, currentMonth?: number): DayData {
   const solar = Solar.fromYmd(year, month, day);
   const lunar = solar.getLunar();
@@ -173,7 +176,7 @@ export function getDayData(year: number, month: number, day: number, currentMont
   const festivals: string[] = [
     ...lunar.getFestivals(),
     ...lunar.getOtherFestivals(),
-  ].map(toTraditionalEventName);
+  ].map(toTraditionalEventName).filter(name => name !== DUPLICATE_FESTIVAL);
   const specialEvents = getSpecialEvents(lunar.getMonth(), lunar.getDay());
   for (const evt of specialEvents) {
     festivals.push(evt.name);
