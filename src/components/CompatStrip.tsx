@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useBirthProfile } from '../context/BirthProfileContext';
 import { computeCompat } from '@lunarcal/shared';
 import { getDayData } from '../utils/lunar';
-import { Typography } from '../constants/typography';
+import { Fonts, Typography, type FontSet } from '../constants/typography';
 import { PressableScale } from './PressableScale';
 import { Press } from '../constants/motion';
 
@@ -13,9 +13,11 @@ interface Props {
   targetSolarDate: string;     // 'YYYY-MM-DD'
   onPress?: () => void;
   compact?: boolean;
+  fonts?: FontSet;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
+export function CompatStrip({ targetSolarDate, onPress, compact, fonts = Fonts, style }: Props) {
   const { profile, userBazi, isLoading } = useBirthProfile();
   const { colors } = useTheme();
 
@@ -43,8 +45,9 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.surface, borderColor: colors.primary + '40' },
+        { backgroundColor: colors.surface, borderColor: colors.rule },
         compact && styles.compact,
+        style,
       ]}
       accessibilityLabel={a11y}
       accessibilityRole="text"
@@ -62,7 +65,7 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
             />
           ))}
         </View>
-        <Text style={[styles.reason, { color: colors.foreground }]} numberOfLines={1}>
+        <Text style={[styles.reason, { fontFamily: fonts.regular, color: colors.foreground }]} numberOfLines={1}>
           {result.reasonText}
         </Text>
       </View>
@@ -78,14 +81,14 @@ export function CompatStrip({ targetSolarDate, onPress, compact }: Props) {
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     marginVertical: 4,
   },
-  compact: { padding: 8, marginVertical: 2 },
+  compact: { paddingVertical: 5, marginVertical: 2 },
   label: { ...Typography.microCaption, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center' },
   starsRow: { flexDirection: 'row', marginRight: 8 },
   reason: { ...Typography.body, flexShrink: 1 },
-  skeleton: { height: 32, borderRadius: 10, marginVertical: 4 },
+  skeleton: { height: 32, marginVertical: 4 },
 });

@@ -11,7 +11,7 @@ import TABLE from './traditionalChars.json';
  *   returns in those fields. Where Taiwan and Hong Kong forms differ, it uses
  *   the Taiwan form (床, 群, 溫, 戶), as the rest of the app does. Characters
  *   that are already right are left out on purpose: 斗 (宿), 征 (鳥), 占 (門),
- *   凶, 合, 丑, 咸, 于, 周.
+ *   台 (鼎台), 凶, 合, 丑, 咸, 于, 周.
  * - `phrases` covers the few words whose characters need another form than
  *   the table's (天后 keeps 后, while 之后 becomes 之後). They are matched first.
  * - `unchanged` lists every other character lunar-javascript returns in those

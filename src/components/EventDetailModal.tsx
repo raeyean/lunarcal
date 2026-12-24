@@ -50,15 +50,15 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   title: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 20,
   },
   closeButton: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
   description: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 15,
     lineHeight: 24,
   },

@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { CalendarCell } from './CalendarCell';
+import { useTheme } from '../context/ThemeContext';
 import { DayData } from '../utils/lunar';
-import { Spacing } from '../constants/spacing';
 
 interface CalendarGridProps {
   weeks: DayData[][];
@@ -10,6 +10,8 @@ interface CalendarGridProps {
   onSelectDay: (day: number) => void;
   year: number;
   month: number;
+  /** Shared by every month, so 4, 5 and 6 week months all fill the same frame. */
+  height: number;
 }
 
 export function CalendarGrid({
@@ -18,58 +20,41 @@ export function CalendarGrid({
   onSelectDay,
   year,
   month,
+  height,
 }: CalendarGridProps) {
+  const { colors } = useTheme();
   const today = new Date();
   const isTodayMonth =
     today.getFullYear() === year && today.getMonth() + 1 === month;
   const todayDay = isTodayMonth ? today.getDate() : 0;
 
   return (
-    <View style={styles.container}>
+    <View style={{ height }}>
       {weeks.map((week, weekIdx) => (
-        <View key={weekIdx} style={styles.weekRow}>
+        <View
+          key={weekIdx}
+          style={[styles.week, weekIdx > 0 && { borderTopWidth: 1, borderTopColor: colors.ruleSoft }]}
+        >
           {week.map((dayData, cellIdx) => {
-            if (!dayData.isCurrentMonth) {
-              const lunarText = dayData.jieqi || dayData.festivalShort || dayData.lunar.dayCn;
-              return (
-                <CalendarCell
-                  key={cellIdx}
-                  day={dayData.solar.day}
-                  lunarText={lunarText}
-                  isActive={false}
-                  isJieqi={false}
-                  isEmpty={false}
-                  isCurrentMonth={false}
-                />
-              );
-            }
-
-            const day = dayData.solar.day;
-            const isFestival = !!dayData.festivalShort;
-            const lunarText = dayData.jieqi || dayData.festivalShort || dayData.lunar.dayCn;
-            const isJieqi = !!dayData.jieqi;
-            const isLunarFirst = dayData.lunar.dayCn === '初一';
-            const isToday = day === todayDay;
-            const a11ySuffix =
-              (dayData.jieqi ? ` ${dayData.jieqi}` : '') +
-              (dayData.festivalShort ? ` ${dayData.festivalShort}` : '');
-            const accessibilityLabel = `${month}月${day}日 農曆${dayData.lunar.monthCn}月${dayData.lunar.dayCn}${a11ySuffix}`;
-
+            const { day } = dayData.solar;
+            const inMonth = dayData.isCurrentMonth;
             return (
-              <CalendarCell
+              <View
                 key={cellIdx}
-                day={day}
-                lunarText={lunarText}
-                isActive={day === selectedDay}
-                isJieqi={isJieqi}
-                isFestival={isFestival && !isJieqi}
-                isEmpty={false}
-                isToday={isToday}
-                isLunarFirst={isLunarFirst}
-                dayData={dayData}
-                accessibilityLabel={accessibilityLabel}
-                onSelectDay={onSelectDay}
-              />
+                style={[
+                  styles.cell,
+                  cellIdx > 0 && { borderLeftWidth: 1, borderLeftColor: colors.ruleSoft },
+                  // Lift the selected cell so its burst isn't covered.
+                  inMonth && day === selectedDay && styles.lifted,
+                ]}
+              >
+                <CalendarCell
+                  dayData={dayData}
+                  isActive={inMonth && day === selectedDay}
+                  isToday={inMonth && day === todayDay}
+                  onSelectDay={onSelectDay}
+                />
+              </View>
             );
           })}
         </View>
@@ -79,12 +64,14 @@ export function CalendarGrid({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: Spacing.lg,
-    gap: 2,
-  },
-  weekRow: {
+  week: {
+    flex: 1,
     flexDirection: 'row',
-    justifyContent: 'space-around',
+  },
+  cell: {
+    flex: 1,
+  },
+  lifted: {
+    zIndex: 1,
   },
 });

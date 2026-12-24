@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { LunarUtil, Solar } from 'lunar-javascript';
+import { Lunar, LunarUtil, Solar } from 'lunar-javascript';
 import {
   FESTIVAL_NAMES_TRADITIONAL,
   SOLAR_TERM_NAMES_TRADITIONAL,
+  SPECIAL_LUNAR_EVENTS,
   ZODIAC_NAMES_TRADITIONAL,
   getDayData,
   toTraditionalZodiac,
@@ -63,25 +64,21 @@ describe('Clash Animal in traditional characters (#52)', () => {
   });
 });
 
-describe('festival and solar-term descriptions are found (#52)', () => {
-  const names = [
-    '惊蛰', '谷雨', '小满', '芒种', '处暑',
-    '春节', '元宵节', '上巳节', '寒食节', '端午节', '七夕节', '中元节', '中秋节', '重阳节', '寒衣节', '下元节', '腊八节',
-    '龙头节',
-  ];
+describe('festival and solar-term descriptions (#52, #75)', () => {
+  it('describes every name the app can show', () => {
+    // The tables are complete (checked above), so this holds for any year.
+    const names = [
+      ...Object.values(SOLAR_TERM_NAMES_TRADITIONAL),
+      ...Object.values(FESTIVAL_NAMES_TRADITIONAL).filter((n) => n !== '財神節'),
+      ...Object.values(SPECIAL_LUNAR_EVENTS).flat().map((event) => event.name),
+    ];
+    expect(names.filter((n) => !getEventDescription(n))).toEqual([]);
+  });
 
-  it('every converted name has a description', () => {
-    const found = new Set<string>();
-    const d = new Date(Date.UTC(2026, 0, 1));
-    while (d.getUTCFullYear() < 2027) {
-      const day = getDayData(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
-      for (const n of [day.jieqi, ...day.festivals]) {
-        if (n && getEventDescription(n)) found.add(n);
-      }
-      d.setUTCDate(d.getUTCDate() + 1);
-    }
-    const expected = names.map((n) => SOLAR_TERM_NAMES_TRADITIONAL[n] ?? FESTIVAL_NAMES_TRADITIONAL[n]);
-    expect(expected.filter((n) => !found.has(n))).toEqual([]);
-    expect(expected).toContain('龍抬頭');
+  it('lists 財神誕 once on 七月廿二, without 財神節', () => {
+    const solar = Lunar.fromYmd(2027, 7, 22).getSolar();
+    const day = getDayData(solar.getYear(), solar.getMonth(), solar.getDay());
+    expect(day.festivals).toEqual(['財神誕']);
+    expect(day.events).toEqual(['財神誕']);
   });
 });

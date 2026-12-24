@@ -23,7 +23,7 @@ interface ShichenSheetProps {
   onClose: () => void;
 }
 
-const EXPLAIN = '十二時辰將一晝夜分為十二段，每段兩小時，由地支命名。古人據干支與當日值神判斷吉、凶、中三等，作擇時參考。';
+const EXPLAIN = '十二時辰將一晝夜分為十二段，每段兩小時，由地支命名。每個時辰有一位天神輪值，黃道六時為吉，黑道六時為凶，作擇時參考。';
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 export function ShichenSheet({ visible, shichen, onClose }: ShichenSheetProps) {
@@ -46,17 +46,20 @@ export function ShichenSheet({ visible, shichen, onClose }: ShichenSheetProps) {
         toValue: 300,
         duration: 200,
         useNativeDriver: true,
-      }).start(() => setModalVisible(false));
+      }).start(({ finished }) => {
+        // Opening interrupts this, and must not hide the sheet again.
+        if (finished) setModalVisible(false);
+      });
     }
   }, [visible]);
 
   const luckColor = (luck: ShichenSlot['luck']): string =>
-    luck === '吉' ? colors.primary : luck === '凶' ? colors.ji : colors.muted;
+    luck === '吉' ? colors.primary : colors.ji;
   const luckBg = (luck: ShichenSlot['luck']): string =>
-    luck === '吉' ? colors.primaryLight : luck === '凶' ? colors.badgeBg : colors.surface;
+    luck === '吉' ? colors.primaryLight : colors.badgeBg;
 
   return (
-    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent>
+    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.container}>
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={[styles.overlay, { backgroundColor: colors.overlay }]} />
@@ -148,14 +151,14 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   closeGlyph: {
-    fontFamily: Fonts.outfitSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
   scroll: {
     flexGrow: 0,
   },
   explain: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 15,
     lineHeight: 24,
     marginBottom: Spacing.lg,
@@ -170,25 +173,25 @@ const styles = StyleSheet.create({
     width: 80,
   },
   shichenName: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 16,
     lineHeight: 22,
   },
   shichenLabel: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 11,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     marginTop: 1,
   },
   rowMid: {
     flex: 1,
   },
   range: {
-    fontFamily: Fonts.interSemiBold,
+    fontFamily: Fonts.bold,
     fontSize: 13,
   },
   ganzhi: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 11,
+    fontFamily: Fonts.regular,
+    fontSize: 13,
     marginTop: 2,
   },
   luckChip: {
@@ -201,7 +204,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   luckText: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 14,
   },
 });

@@ -32,7 +32,7 @@ export function IconButton({
 
   const backgroundColors: Record<NonNullable<IconButtonProps['variant']>, string> = {
     default: colors.mutedSoft,
-    primary: colors.primary,
+    primary: colors.stamp,
     ghost: 'transparent',
   };
 

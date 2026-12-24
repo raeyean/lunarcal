@@ -1,40 +1,45 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { DEITY_LABEL, deityColor, type DeityKind } from '../constants/colors';
 import { withOpacity } from '../constants/colorUtils';
 import type { DeityDay } from '../data/deityDays';
-import { Fonts } from '../constants/typography';
+import { Fonts, type FontSet } from '../constants/typography';
 import { Spacing } from '../constants/spacing';
 import { Radius } from '../constants/radius';
 
-interface DeityCardProps {
+interface LookProps {
+  fonts?: FontSet;
+  style?: StyleProp<ViewStyle>;
+}
+
+interface DeityCardProps extends LookProps {
   deity: DeityDay;
   /** Optional traditional practices line, e.g. 宜焚香·誦經·布施·放生 */
   practices?: string;
 }
 
 /** Sacred-day card — used on daily editorial view + date detail. */
-export function DeityCard({ deity, practices = '宜焚香 · 誦經 · 布施 · 放生' }: DeityCardProps) {
+export function DeityCard({ deity, practices = '宜焚香 · 誦經 · 布施 · 放生', fonts = Fonts, style }: DeityCardProps) {
   const { colors } = useTheme();
   const c = deityColor(deity.kind, colors);
   return (
-    <View style={[styles.wrap, { backgroundColor: withOpacity(c, 0.1), borderColor: withOpacity(c, 0.2) }]}>
+    <View style={[styles.wrap, { backgroundColor: withOpacity(c, 0.1), borderColor: withOpacity(c, 0.2) }, style]}>
       <View style={[styles.badge, { backgroundColor: c }]}>
-        <Text style={[styles.glyph, { color: colors.onPrimary }]}>{deity.deity[0]}</Text>
+        <Text style={[styles.glyph, { fontFamily: fonts.black, color: colors.onPrimary }]}>{deity.deity[0]}</Text>
       </View>
       <View style={styles.body}>
-        <Text style={[styles.kicker, { color: c }]}>
+        <Text style={[styles.kicker, { fontFamily: fonts.bold, color: c }]}>
           {DEITY_LABEL[deity.kind]} · 神聖之日
         </Text>
-        <Text style={[styles.name, { color: colors.foreground }]}>{deity.name}</Text>
-        <Text style={[styles.practices, { color: colors.subtleText }]}>{practices}</Text>
+        <Text style={[styles.name, { fontFamily: fonts.black, color: colors.foreground }]}>{deity.name}</Text>
+        <Text style={[styles.practices, { fontFamily: fonts.regular, color: colors.subtleText }]}>{practices}</Text>
       </View>
     </View>
   );
 }
 
-interface UpcomingDeityProps {
+interface UpcomingDeityProps extends LookProps {
   deity: DeityDay;
   daysAway: number;
   /** lunar.monthCn / lunar.dayCn for the upcoming date — short label e.g. "三/十五" */
@@ -42,21 +47,21 @@ interface UpcomingDeityProps {
 }
 
 /** Dashed teaser shown on daily view when today isn't a deity day. */
-export function UpcomingDeity({ deity, daysAway, lunarLabel }: UpcomingDeityProps) {
+export function UpcomingDeity({ deity, daysAway, lunarLabel, fonts = Fonts, style }: UpcomingDeityProps) {
   const { colors } = useTheme();
   const c = deityColor(deity.kind, colors);
   return (
-    <View style={[styles.upcomingWrap, { borderColor: withOpacity(c, 0.6) }]}>
+    <View style={[styles.upcomingWrap, { borderColor: withOpacity(c, 0.6) }, style]}>
       <View style={[styles.upcomingBadge, { borderColor: c }]}>
-        <Text style={[styles.upcomingGlyph, { color: c }]}>{deity.deity[0]}</Text>
+        <Text style={[styles.upcomingGlyph, { fontFamily: fonts.black, color: c }]}>{deity.deity[0]}</Text>
       </View>
       <View style={styles.body}>
-        <Text style={[styles.kickerMono, { color: colors.muted }]}>
+        <Text style={[styles.kickerMono, { fontFamily: fonts.regular, color: colors.muted }]}>
           即將來臨 · {daysAway}日後
         </Text>
-        <Text style={[styles.upcomingName, { color: colors.foreground }]}>{deity.name}</Text>
+        <Text style={[styles.upcomingName, { fontFamily: fonts.bold, color: colors.foreground }]}>{deity.name}</Text>
       </View>
-      <Text style={[styles.lunarBadge, { color: c }]}>{lunarLabel}</Text>
+      <Text style={[styles.lunarBadge, { fontFamily: fonts.bold, color: c }]}>{lunarLabel}</Text>
     </View>
   );
 }
@@ -79,30 +84,27 @@ const styles = StyleSheet.create({
   },
   glyph: {
     fontSize: 22,
-    fontFamily: Fonts.outfitExtraBold,
+    lineHeight: 31,
+    includeFontPadding: false,
   },
   body: {
     flex: 1,
   },
   kicker: {
-    fontFamily: Fonts.interSemiBold,
-    fontSize: 9,
+    fontSize: 13,
     letterSpacing: 1.6,
   },
   kickerMono: {
-    fontFamily: Fonts.interMedium,
-    fontSize: 9,
+    fontSize: 13,
     letterSpacing: 1.6,
   },
   name: {
-    fontFamily: Fonts.outfitExtraBold,
     fontSize: 16,
     marginTop: 3,
     lineHeight: 22,
   },
   practices: {
-    fontFamily: Fonts.inter,
-    fontSize: 11,
+    fontSize: 13,
     marginTop: 2,
   },
   upcomingWrap: {
@@ -124,16 +126,15 @@ const styles = StyleSheet.create({
   },
   upcomingGlyph: {
     fontSize: 18,
-    fontFamily: Fonts.outfitExtraBold,
+    lineHeight: 26,
+    includeFontPadding: false,
   },
   upcomingName: {
-    fontFamily: Fonts.outfitBold,
     fontSize: 14,
     marginTop: 2,
   },
   lunarBadge: {
-    fontFamily: Fonts.interSemiBold,
-    fontSize: 11,
+    fontSize: 13,
     letterSpacing: 0.8,
   },
 });

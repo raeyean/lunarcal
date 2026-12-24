@@ -93,9 +93,9 @@ export function DateTimeField({
         color: colors.foreground,
         backgroundColor: colors.surface,
         border: `1px solid ${colors.line}`,
-        borderRadius: 8,
+        borderRadius: 2,
         padding: '6px 10px',
-        fontFamily: Fonts.inter,
+        fontFamily: Fonts.regular,
         fontSize: 16,
         minHeight: 36,
       }}

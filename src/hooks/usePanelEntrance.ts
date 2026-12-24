@@ -31,7 +31,7 @@ const IDLE: SwipeCommit = { seq: 0, slot: 0, dir: 1 };
 
 /**
  * Runs `onPlay` (a worklet, on the UI thread) when a swipe commit starts toward
- * the panel this component sits in, so its entrance plays during the slide
+ * the panel this component sits in, so its animation plays during the slide
  * (#29). Never fires on mount, and never outside a `SwipePanel`. Keep `onPlay`
  * stable (useCallback): a new identity re-registers the reaction.
  */

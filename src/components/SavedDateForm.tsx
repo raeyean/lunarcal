@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DateTimeField } from './DateTimeField';
 import { useTheme } from '../context/ThemeContext';
 import { Typography } from '../constants/typography';
-import { PressableScale } from './PressableScale';
+import { Button } from './Button';
 
 interface Props {
   visible: boolean;
@@ -97,23 +97,13 @@ export function SavedDateForm({ visible, initialLabel, initialSolarDate, onCance
           {error && <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>}
 
           <View style={styles.actions}>
-            <PressableScale
-              onPress={onCancel}
-              style={[styles.btn, styles.btnGhost, { borderColor: colors.line }]}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.btnLabel, { color: colors.foreground }]}>取消</Text>
-            </PressableScale>
-            <PressableScale
+            <Button label="取消" variant="outline" onPress={onCancel} style={styles.btn} />
+            <Button
+              label={submitting ? '儲存中…' : '儲存'}
               onPress={handleSubmit}
               disabled={submitting}
-              style={[styles.btn, { backgroundColor: colors.primary, opacity: submitting ? 0.6 : 1 }]}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.btnLabel, { color: colors.onPrimary }]}>
-                {submitting ? '儲存中…' : '儲存'}
-              </Text>
-            </PressableScale>
+              style={styles.btn}
+            />
           </View>
         </SafeAreaView>
       </KeyboardAvoidingView>
@@ -125,7 +115,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 24 },
   title: { ...Typography.screenHeader, marginBottom: 24 },
   label: { ...Typography.microCaption, marginTop: 16, marginBottom: 6 },
-  input: { ...Typography.bodyMedium, borderWidth: 1, borderRadius: 10, padding: 10 },
+  input: { ...Typography.bodyMedium, borderWidth: 1, padding: 10 },
   fieldRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -136,8 +126,6 @@ const styles = StyleSheet.create({
   },
   fieldLabel: { ...Typography.bodyMedium, flex: 1 },
   actions: { flexDirection: 'row', marginTop: 32, gap: 12 },
-  btn: { flex: 1, padding: 14, borderRadius: 12, alignItems: 'center' },
-  btnLabel: { ...Typography.toggleActive },
-  btnGhost: { borderWidth: 1 },
+  btn: { flex: 1 },
   error: { ...Typography.subtitle, marginTop: 12 },
 });

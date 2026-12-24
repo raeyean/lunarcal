@@ -115,12 +115,12 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   title: {
-    fontFamily: Fonts.outfitBold,
+    fontFamily: Fonts.bold,
     fontSize: 17,
     textAlign: 'center',
   },
   message: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 14,
     textAlign: 'center',
     marginTop: -Spacing.sm,
@@ -137,10 +137,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionText: {
-    fontFamily: Fonts.inter,
+    fontFamily: Fonts.regular,
     fontSize: 16,
   },
   cancelText: {
-    fontFamily: Fonts.interSemiBold,
+    fontFamily: Fonts.bold,
   },
 });

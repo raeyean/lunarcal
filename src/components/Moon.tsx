@@ -9,12 +9,16 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { LightColors, DarkColors } from '../constants/colors';
+import { paletteFor } from '../constants/colors';
+import { useTheme } from '../context/ThemeContext';
 import { Duration, EASE_OUT } from '../constants/motion';
 import { useMotion } from '../hooks/useMotion';
 import { usePanelEntrance } from '../hooks/usePanelEntrance';
 
 const easeOut = EASE_OUT.factory();
+
+/** Glow width around the disc, as a fraction of its radius. */
+const GLOW = 0.4;
 
 interface MoonProps {
   /** 0 = 朔 new, 0.25 = 上弦 first quarter, 0.5 = 望 full, 0.75 = 下弦 last quarter. */
@@ -40,6 +44,7 @@ interface MoonProps {
  */
 export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, theme = 'light' }: MoonProps) {
   const { reduced } = useMotion();
+  const { style } = useTheme();
   const restPhase = heldPhase ?? phase;
   const [t, setT] = useState(restPhase);
   const tRef = useRef(restPhase);
@@ -67,10 +72,12 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
     }
     const start = Date.now();
     const from = tRef.current;
-    const to = phase;
+    // The shorter way round the cycle: from just before 朔 to just after it must
+    // not run back through 望.
+    const delta = ((phase - from + 1.5) % 1) - 0.5;
     const tick = () => {
       const k = Math.min(1, (Date.now() - start) / Duration.moonPhase);
-      const next = from + (to - from) * easeOut(k);
+      const next = k < 1 ? (from + delta * easeOut(k) + 1) % 1 : phase;
       tRef.current = next;
       setT(next);
       rafRef.current = k < 1 ? requestAnimationFrame(tick) : null;
@@ -90,8 +97,12 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
   const R = size / 2;
   const cx = R, cy = R;
   const ellipseRx = Math.abs(k) * R;
+  // The canvas is larger than the disc so the glow isn't cut off; the negative
+  // margin keeps the layout box at `size`.
+  const bleed = R * GLOW;
+  const canvas = size + 2 * bleed;
 
-  const palette = theme === 'dark' ? DarkColors : LightColors;
+  const palette = paletteFor(style, theme === 'dark');
   const lightColor = palette.moonSurface;
   const shadowColor = palette.moonShadow;
   const rim = palette.moonRim;
@@ -107,13 +118,20 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
   } else {
     const sx = cx, sy = cy - R;
     const ex = cx, ey = cy + R;
-    const semiSweep = waxing ? 0 : 1;
+    // Seen from the northern hemisphere: lit on the right while waxing.
+    const semiSweep = waxing ? 1 : 0;
     const ellipseSweep = waxing ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
     litPath = `M ${sx} ${sy} A ${R} ${R} 0 0 ${semiSweep} ${ex} ${ey} A ${ellipseRx} ${R} 0 0 ${ellipseSweep} ${sx} ${sy} Z`;
   }
 
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <Svg
+      width={canvas}
+      height={canvas}
+      viewBox={`${-bleed} ${-bleed} ${canvas} ${canvas}`}
+      style={{ margin: -bleed }}
+      pointerEvents="none"
+    >
       <Defs>
         <RadialGradient id={`shadow-${id}`} cx="50%" cy="50%" r="55%">
           <Stop offset="0%" stopColor={shadowColor} stopOpacity={theme === 'dark' ? 0.85 : 0.95} />
@@ -121,7 +139,7 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
         </RadialGradient>
         <RadialGradient
           id={`light-${id}`}
-          cx={waxing ? '38%' : '62%'}
+          cx={waxing ? '62%' : '38%'}
           cy="42%"
           r="65%"
         >
@@ -130,8 +148,8 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
           <Stop offset="100%" stopColor={palette.moonShadowSecondary} stopOpacity={0.85} />
         </RadialGradient>
         <RadialGradient id={`glow-${id}`} cx="50%" cy="50%" r="50%">
-          <Stop offset="80%" stopColor={lightColor} stopOpacity={0} />
-          <Stop offset="100%" stopColor={lightColor} stopOpacity={0.35} />
+          <Stop offset={1 / (1 + GLOW)} stopColor={lightColor} stopOpacity={0.5} />
+          <Stop offset="100%" stopColor={lightColor} stopOpacity={0} />
         </RadialGradient>
         <ClipPath id={`disc-${id}`}>
           <Circle cx={cx} cy={cy} r={R} />
@@ -142,7 +160,7 @@ export function Moon({ phase = 0.5, size = 120, animated = false, heldPhase, the
         <Circle
           cx={cx}
           cy={cy}
-          r={R * 1.18}
+          r={R + bleed}
           fill={`url(#glow-${id})`}
           opacity={0.6 * litFrac}
         />

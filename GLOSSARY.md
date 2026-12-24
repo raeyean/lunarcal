@@ -38,6 +38,16 @@ _Avoid_: Chinese date, lunar day (when the month is meant too)
 An extra lunar month inserted in some years. It is labelled 閏 followed by the number of the month it repeats (閏二 follows 二月), and it does not change the Month Pillar.
 _Avoid_: Intercalary month
 
+**Hour Luck** (時辰吉凶):
+Whether one of a day's twelve 時辰 is 吉 or 凶, set by the 天神 on duty in it. The six 黃道 hours are 吉 and the six 黑道 hours are 凶; there is no middle grade.
+_Avoid_: Hour score, 中 (as a grade)
+
 **Clash Animal** (沖):
 The zodiac animal whose earthly branch is opposite the day's branch. People born in that animal's year are advised to be cautious that day, and the 擇吉 finder leaves such days out for them.
 _Avoid_: Clash zodiac, 冲 (simplified)
+
+### App
+
+**Style** (風格):
+How the app looks, chosen in 設定: 通書, a printed almanac page, or 簡約, plain pages led by the Lunar Date. It changes the pages of 日 and 月 and the colours everywhere, never the data. Light and dark mode are a separate choice.
+_Avoid_: Theme (which means light or dark), skin, old UI
