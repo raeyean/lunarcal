@@ -8,6 +8,7 @@ export {
   type TongshuData,
   type ShichenSlot,
 } from './lunar/index';
+export { getLunarReminders, type LunarReminder } from './lunar/reminders';
 
 // Data
 export {

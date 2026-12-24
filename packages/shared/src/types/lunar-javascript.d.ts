@@ -80,6 +80,14 @@ declare module 'lunar-javascript' {
     getTianShenLuck(): string;
   }
 
+  export class LunarMonth {
+    /** A Leap Month is negative: 閏五月 is -5. */
+    static fromYm(year: number, month: number): LunarMonth;
+    getYear(): number;
+    getMonth(): number;
+    next(months: number): LunarMonth;
+  }
+
   export class SolarMonth {
     static fromYm(year: number, month: number): SolarMonth;
     getDaysCount(): number;
