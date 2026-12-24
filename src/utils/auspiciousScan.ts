@@ -14,24 +14,15 @@ export interface AuspiciousResult {
   tianShenLuck: string;
 }
 
-export interface ScanResult {
-  results: AuspiciousResult[];
-  hasMore: boolean;
-  nextStartDate: Date;
-}
-
-export function scanChunk(
-  activity: string,
-  zodiac: string | null,
-  startDate: Date,
-  chunkSize: number,
-  maxDate: Date,
-): ScanResult {
+/**
+ * Every day from `from` to `days` days later, both included, whose 宜 has
+ * `activity`. Days that clash with `zodiac` are left out.
+ */
+export function findDays(activity: string, zodiac: string | null, from: Date, days: number): AuspiciousResult[] {
   const results: AuspiciousResult[] = [];
-  const current = new Date(startDate);
-  let daysScanned = 0;
 
-  while (daysScanned < chunkSize && current <= maxDate) {
+  for (let i = 0; i <= days; i++) {
+    const current = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
     const year = current.getFullYear();
     const month = current.getMonth() + 1;
     const day = current.getDate();
@@ -60,14 +51,7 @@ export function scanChunk(
         });
       }
     }
-
-    current.setDate(current.getDate() + 1);
-    daysScanned++;
   }
 
-  return {
-    results,
-    hasMore: current <= maxDate,
-    nextStartDate: new Date(current),
-  };
+  return results;
 }
