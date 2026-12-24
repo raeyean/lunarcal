@@ -69,6 +69,8 @@ export interface DayData {
   festivalShort: string | null;
   isCurrentMonth: boolean;
   deity: DeityDay | null;
+  /** Short names of the day's festival and 神誕, each event once. */
+  events: string[];
   phase: number;
   score: number;
   wuxing: string;
@@ -212,6 +214,9 @@ export function getDayData(year: number, month: number, day: number, currentMont
   const lunarMonth = lunar.getMonth();
   const lunarDay = lunar.getDay();
   const deity = lunarMonth > 0 ? getDeityDay(lunarMonth, lunarDay) : null;
+  const events: string[] = [];
+  if (festivalShort) events.push(festivalShort);
+  if (deity && !specialEvents.some(evt => evt.isDeityDay)) events.push(deity.deity);
   const phase = moonPhase(year, month, day);
   const dayGanzhi = lunar.getDayInGanZhi();
   const stemIdx = TIANGAN.indexOf(dayGanzhi[0] ?? '');
@@ -277,6 +282,7 @@ export function getDayData(year: number, month: number, day: number, currentMont
     festivalShort,
     isCurrentMonth: currentMonth ? month === currentMonth : true,
     deity,
+    events,
     phase,
     score,
     wuxing: wuxingChar,
