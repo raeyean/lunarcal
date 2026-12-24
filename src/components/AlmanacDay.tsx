@@ -254,7 +254,7 @@ export function AlmanacDay({
       >
         {sheet === 'fangwei' ? (
           <>
-            <CompassRose directions={directions} size={240} />
+            <CompassRose directions={directions} />
             <View style={styles.directions}>
               {Object.entries(directions).map(([name, dir]) => (
                 <Text key={name} style={[Typography.body, { color: colors.subtleText }]}>{name} {dir}</Text>
