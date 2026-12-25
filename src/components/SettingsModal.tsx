@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  Modal,
   View,
   Text,
   ScrollView,
   useWindowDimensions,
-  TouchableWithoutFeedback,
   StyleSheet,
   Platform,
-  Animated,
   Alert,
   Linking,
 } from 'react-native';
@@ -22,9 +19,9 @@ import {
   saveNotificationSettings,
 } from '../utils/notificationSettings';
 import { scheduleAllLunarNotifications, requestNotificationPermissions, PermissionResult } from '../utils/lunarNotifications';
+import { AnimatedSheet } from './AnimatedSheet';
 import { IconButton } from './IconButton';
 import { Spacing } from '../constants/spacing';
-import { Radius } from '../constants/radius';
 import { PressableScale } from './PressableScale';
 import { StylePicker } from './StylePicker';
 import { ThemedSwitch } from './ThemedSwitch';
@@ -46,31 +43,17 @@ export function SettingsModal({ visible, onClose, onOpenDeityList }: SettingsMod
     minute: 0,
   });
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
-  const slideAnim = useRef(new Animated.Value(300)).current;
+  const openDeityListNext = useRef(false);
 
   useEffect(() => {
-    if (visible) {
-      setModalVisible(true);
-      getNotificationSettings().then(setSettings);
-      slideAnim.stopAnimation();
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-        tension: 65,
-        friction: 11,
-      }).start();
-    } else {
-      slideAnim.stopAnimation();
-      Animated.timing(slideAnim, {
-        toValue: 300,
-        duration: 200,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) setModalVisible(false);
-      });
-    }
-  }, [visible, slideAnim]);
+    if (visible) getNotificationSettings().then(setSettings);
+  }, [visible]);
+
+  const handleExited = () => {
+    if (!openDeityListNext.current) return;
+    openDeityListNext.current = false;
+    onOpenDeityList?.();
+  };
 
   const handleToggle = useCallback(async (value: boolean) => {
     if (value) {
@@ -112,141 +95,119 @@ export function SettingsModal({ visible, onClose, onOpenDeityList }: SettingsMod
   pickerDate.setHours(settings.hour, settings.minute, 0, 0);
 
   return (
-    <Modal visible={modalVisible} animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
-      <View style={styles.container}>
-        <TouchableWithoutFeedback onPress={onClose}>
-          <View style={[styles.overlay, { backgroundColor: colors.overlay }]} />
-        </TouchableWithoutFeedback>
-        <Animated.View
-          accessibilityViewIsModal
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.background,
-              maxHeight: windowHeight * 0.85,
-              paddingBottom: Spacing.md + insets.bottom,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
-          <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.foreground }]}>設定</Text>
-            <IconButton
-              onPress={onClose}
-              accessibilityLabel="關閉設定"
-              variant="ghost"
-            >
-              <Text style={[styles.closeButton, { color: colors.primary }]}>完成</Text>
-            </IconButton>
-          </View>
+    <AnimatedSheet
+      visible={visible}
+      onClose={onClose}
+      onExited={handleExited}
+      maxHeight={windowHeight * 0.85}
+      style={[styles.sheet, { paddingBottom: Spacing.md + insets.bottom }]}
+      header={
+        <View style={styles.header}>
+          <Text style={[styles.title, { color: colors.foreground }]}>設定</Text>
+          <IconButton
+            onPress={onClose}
+            accessibilityLabel="關閉設定"
+            variant="ghost"
+          >
+            <Text style={[styles.closeButton, { color: colors.primary }]}>完成</Text>
+          </IconButton>
+        </View>
+      }
+    >
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+        <Text style={[styles.sectionHeader, styles.firstHeader, { color: colors.muted }]}>外觀</Text>
 
-          <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
-            <Text style={[styles.sectionHeader, styles.firstHeader, { color: colors.muted }]}>外觀</Text>
+        <Text style={[styles.rowTitle, styles.styleTitle, { color: colors.foreground }]}>風格</Text>
+        <StylePicker />
 
-            <Text style={[styles.rowTitle, styles.styleTitle, { color: colors.foreground }]}>風格</Text>
-            <StylePicker />
+        <View style={[styles.row, { borderBottomColor: colors.divider }]}>
+          <Text style={[styles.rowTitle, { color: colors.foreground }]}>深色模式</Text>
+          <ThemedSwitch value={isDark} onValueChange={toggleTheme} accessibilityLabel="深色模式" />
+        </View>
+
+        {/* Local notifications are native-only; hide the controls on web. */}
+        {Platform.OS !== 'web' && (
+          <>
+            <Text style={[styles.sectionHeader, { color: colors.muted }]}>通知</Text>
 
             <View style={[styles.row, { borderBottomColor: colors.divider }]}>
-              <Text style={[styles.rowTitle, { color: colors.foreground }]}>深色模式</Text>
-              <ThemedSwitch value={isDark} onValueChange={toggleTheme} accessibilityLabel="深色模式" />
+              <View style={styles.rowLabel}>
+                <Text style={[styles.rowTitle, { color: colors.foreground }]}>初一十五提醒</Text>
+                <Text style={[styles.rowSubtitle, { color: colors.muted }]}>
+                  農曆初一、十五前一晚提醒
+                </Text>
+              </View>
+              <ThemedSwitch
+                value={settings.enabled}
+                onValueChange={handleToggle}
+                accessibilityLabel="初一十五提醒"
+              />
             </View>
 
-            {/* Local notifications are native-only; hide the controls on web. */}
-            {Platform.OS !== 'web' && (
-              <>
-                <Text style={[styles.sectionHeader, { color: colors.muted }]}>通知</Text>
-
-                <View style={[styles.row, { borderBottomColor: colors.divider }]}>
-                  <View style={styles.rowLabel}>
-                    <Text style={[styles.rowTitle, { color: colors.foreground }]}>初一十五提醒</Text>
-                    <Text style={[styles.rowSubtitle, { color: colors.muted }]}>
-                      農曆初一、十五前一晚提醒
-                    </Text>
-                  </View>
-                  <ThemedSwitch
-                    value={settings.enabled}
-                    onValueChange={handleToggle}
-                    accessibilityLabel="初一十五提醒"
+            {settings.enabled && (
+              <View style={[styles.row, { borderBottomColor: colors.divider }]}>
+                <Text style={[styles.rowTitle, { color: colors.foreground }]}>提醒時間</Text>
+                {Platform.OS === 'ios' ? (
+                  <DateTimePicker
+                    value={pickerDate}
+                    mode="time"
+                    display="compact"
+                    onChange={handleTimeChange}
+                    themeVariant={isDark ? 'dark' : 'light'}
                   />
-                </View>
-
-                {settings.enabled && (
-                  <View style={[styles.row, { borderBottomColor: colors.divider }]}>
-                    <Text style={[styles.rowTitle, { color: colors.foreground }]}>提醒時間</Text>
-                    {Platform.OS === 'ios' ? (
+                ) : (
+                  <>
+                    <IconButton
+                      onPress={() => setShowTimePicker(true)}
+                      accessibilityLabel={`提醒時間 ${timeDisplay}`}
+                      variant="ghost"
+                    >
+                      <Text style={[styles.timeText, { color: colors.primary }]}>{timeDisplay}</Text>
+                    </IconButton>
+                    {showTimePicker && (
                       <DateTimePicker
                         value={pickerDate}
                         mode="time"
-                        display="compact"
+                        display="default"
                         onChange={handleTimeChange}
-                        themeVariant={isDark ? 'dark' : 'light'}
                       />
-                    ) : (
-                      <>
-                        <IconButton
-                          onPress={() => setShowTimePicker(true)}
-                          accessibilityLabel={`提醒時間 ${timeDisplay}`}
-                          variant="ghost"
-                        >
-                          <Text style={[styles.timeText, { color: colors.primary }]}>{timeDisplay}</Text>
-                        </IconButton>
-                        {showTimePicker && (
-                          <DateTimePicker
-                            value={pickerDate}
-                            mode="time"
-                            display="default"
-                            onChange={handleTimeChange}
-                          />
-                        )}
-                      </>
                     )}
-                  </View>
+                  </>
                 )}
-              </>
+              </View>
             )}
+          </>
+        )}
 
-            {onOpenDeityList && (
-              <>
-                <Text style={[styles.sectionHeader, { color: colors.muted }]}>資料</Text>
-                <PressableScale scaleTo={Press.card}
-                  style={[styles.row, { borderBottomColor: colors.divider }]}
-                  onPress={() => {
-                    onClose();
-                    // Open deity list after settings sheet finishes closing
-                    setTimeout(onOpenDeityList, 220);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="查看神誕日曆"
-                >
-                  <View style={styles.rowLabel}>
-                    <Text style={[styles.rowTitle, { color: colors.foreground }]}>神誕日曆</Text>
-                    <Text style={[styles.rowSubtitle, { color: colors.muted }]}>
-                      瀏覽所有神誕、佛誕、菩薩誕、道誕
-                    </Text>
-                  </View>
-                  <Text style={[styles.timeText, { color: colors.primary }]}>›</Text>
-                </PressableScale>
-              </>
-            )}
-          </ScrollView>
-        </Animated.View>
-      </View>
-    </Modal>
+        {onOpenDeityList && (
+          <>
+            <Text style={[styles.sectionHeader, { color: colors.muted }]}>資料</Text>
+            <PressableScale scaleTo={Press.card}
+              style={[styles.row, { borderBottomColor: colors.divider }]}
+              onPress={() => {
+                openDeityListNext.current = true;
+                onClose();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="查看神誕日曆"
+            >
+              <View style={styles.rowLabel}>
+                <Text style={[styles.rowTitle, { color: colors.foreground }]}>神誕日曆</Text>
+                <Text style={[styles.rowSubtitle, { color: colors.muted }]}>
+                  瀏覽所有神誕、佛誕、菩薩誕、道誕
+                </Text>
+              </View>
+              <Text style={[styles.timeText, { color: colors.primary }]}>›</Text>
+            </PressableScale>
+          </>
+        )}
+      </ScrollView>
+    </AnimatedSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-  },
   sheet: {
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
-    paddingTop: Spacing.xl,
     paddingHorizontal: Spacing.xl,
   },
   scroll: {
