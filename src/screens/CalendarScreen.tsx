@@ -48,6 +48,8 @@ interface CalendarScreenProps {
   onNextMonth: () => void;
   onSelectDay: (day: number) => void;
   onGoToday: () => void;
+  /** Opens the date sheet. */
+  onPickDate: () => void;
 }
 
 const noop = () => {};
@@ -69,7 +71,7 @@ function isToday(year: number, month: number, day: number) {
 
 export function CalendarScreen({
   year, month, selectedDay,
-  onPrevMonth, onNextMonth, onSelectDay, onGoToday,
+  onPrevMonth, onNextMonth, onSelectDay, onGoToday, onPickDate,
 }: CalendarScreenProps) {
   const { colors, style } = useTheme();
   const simple = style === 'simple';
@@ -108,7 +110,8 @@ export function CalendarScreen({
       day: isCenter ? selectedDay : 1,
       onSelectDay: isCenter ? onSelectDay : noop,
       title: getChineseMonthName(page.year, page.month),
-      steps: {
+      header: {
+        onPressTitle: onPickDate,
         prev: { onPress: isCenter ? triggerPrev : noop, label: '上一月' },
         next: { onPress: isCenter ? triggerNext : noop, label: '下一月' },
         swipeHint: isCenter,
@@ -128,7 +131,7 @@ export function CalendarScreen({
           <Animated.View style={[styles.panelRow, { width: screenWidth }]}>
             {panels.map(({ key, swipe, isCenter, ...p }) => (
               <SwipePanel key={key} {...swipe}>
-                {simple ? <SimpleHeader title={p.title} {...p.steps} /> : <AlmanacBand title={p.title} {...p.steps} />}
+                {simple ? <SimpleHeader title={p.title} {...p.header} /> : <AlmanacBand title={p.title} {...p.header} />}
                 <RiseIn style={simple ? undefined : [styles.grid, { borderColor: colors.frame }]} animate={isCenter}>
                   {simple ? (
                     <SimpleMonthGrid

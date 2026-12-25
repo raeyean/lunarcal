@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { Fonts, Typography } from '../constants/typography';
 import { Spacing } from '../constants/spacing';
+import { HeaderTitle } from './HeaderTitle';
 import { IconButton } from './IconButton';
 import { PerforatedEdge } from './PerforatedEdge';
 import { SwipeHint } from './SwipeHint';
@@ -17,6 +18,8 @@ interface Step {
 
 interface AlmanacBandProps {
   title: string;
+  /** Opens the date sheet from the title. */
+  onPressTitle?: () => void;
   /** Small text either side of the title, e.g. 丙午年 and 2026. */
   left?: string;
   right?: string;
@@ -30,7 +33,7 @@ interface AlmanacBandProps {
 }
 
 /** Red page header with a torn lower edge, shared by all four tabs. It never animates, so it holds still between tabs. */
-export function AlmanacBand({ title, left, right, prev, next, action, swipeHint = false }: AlmanacBandProps) {
+export function AlmanacBand({ title, onPressTitle, left, right, prev, next, action, swipeHint = false }: AlmanacBandProps) {
   const { colors } = useTheme();
   const text = { color: colors.onBand };
 
@@ -40,7 +43,7 @@ export function AlmanacBand({ title, left, right, prev, next, action, swipeHint 
         {prev ? <StepButton glyph="‹" step={prev} /> : <View style={styles.side} />}
         <View style={styles.titles}>
           {left ? <Text style={[styles.sideText, styles.leftText, text]}>{left}</Text> : null}
-          <Text style={[styles.title, text]} accessibilityRole="header" numberOfLines={1}>{title}</Text>
+          <HeaderTitle title={title} color={colors.onBand} style={Typography.screenHeader} onPress={onPressTitle} />
           {right ? <Text style={[styles.sideText, styles.rightText, text]}>{right}</Text> : null}
         </View>
         {next ? <StepButton glyph="›" step={next} /> : <View style={styles.side}>{action}</View>}
@@ -75,9 +78,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  title: {
-    ...Typography.screenHeader,
   },
   sideText: {
     ...Typography.sectionTitle,

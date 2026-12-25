@@ -4,6 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { SimpleFonts } from '../../constants/typography';
 import { Radius } from '../../constants/radius';
 import { Spacing } from '../../constants/spacing';
+import { HeaderTitle } from '../HeaderTitle';
 import { IconButton } from '../IconButton';
 import { PressableScale } from '../PressableScale';
 import { SwipeHint } from '../SwipeHint';
@@ -17,6 +18,8 @@ interface Step {
 
 interface SimpleHeaderProps {
   title: string;
+  /** Opens the date sheet. */
+  onPressTitle: () => void;
   prev: Step;
   next: Step;
   /** Show the one-time swipe hint. Only for the centre panel. */
@@ -24,16 +27,14 @@ interface SimpleHeaderProps {
 }
 
 /** Page header of the 簡約 style. */
-export function SimpleHeader({ title, prev, next, swipeHint }: SimpleHeaderProps) {
+export function SimpleHeader({ title, onPressTitle, prev, next, swipeHint }: SimpleHeaderProps) {
   const { colors } = useTheme();
   return (
     <View style={styles.container}>
       <IconButton onPress={prev.onPress} accessibilityLabel={prev.label} variant="ghost">
         <Text style={[styles.arrow, { color: colors.foreground }]}>‹</Text>
       </IconButton>
-      <Text style={[styles.title, { color: colors.foreground }]} accessibilityRole="header" numberOfLines={1}>
-        {title}
-      </Text>
+      <HeaderTitle title={title} color={colors.foreground} style={styles.title} onPress={onPressTitle} />
       <IconButton onPress={next.onPress} accessibilityLabel={next.label} variant="ghost">
         <Text style={[styles.arrow, { color: colors.foreground }]}>›</Text>
       </IconButton>
