@@ -3,6 +3,8 @@ declare module 'lunar-javascript' {
     /** Every 宜/忌 Activity name lunar-javascript can return (simplified). */
     YI_JI: string[];
     SHENGXIAO: string[];
+    /** 初一 to 三十, from index 1. */
+    DAY: string[];
     JIE_QI: string[];
     FESTIVAL: Record<string, string>;
     OTHER_FESTIVAL: Record<string, string[]>;
@@ -85,7 +87,13 @@ declare module 'lunar-javascript' {
     static fromYm(year: number, month: number): LunarMonth;
     getYear(): number;
     getMonth(): number;
+    getDayCount(): number;
     next(months: number): LunarMonth;
+  }
+
+  export class LunarYear {
+    static fromYear(year: number): LunarYear;
+    getMonthsInYear(): LunarMonth[];
   }
 
   export class SolarMonth {

@@ -26,6 +26,7 @@ import { syncWidget } from './src/utils/widgetSync';
 import { SettingsModal } from './src/components/SettingsModal';
 import { getZodiac } from './src/utils/zodiacStorage';
 import { syncZodiacToWatch } from './modules/watch-sync';
+import { DateJumpSheet } from './src/components/DateJumpSheet';
 import { DeityListModal } from './src/components/DeityListModal';
 import { AuspiciousFinderScreen } from './src/screens/AuspiciousFinderScreen';
 import { MeScreen } from './src/screens/MeScreen';
@@ -51,7 +52,8 @@ function AppContent() {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const auspiciousSearch = useAuspiciousSearch();
   const [deityListVisible, setDeityListVisible] = useState(false);
-  // Bumped by direct date jumps (今天, finder, 我的), never by prev/next steps.
+  const [dateSheetVisible, setDateSheetVisible] = useState(false);
+  // Bumped by direct date jumps (今天, finder, 我的, date sheet), never by prev/next steps.
   // The calendar and daily screens are keyed by it: a step keeps them mounted
   // so the swiped-in panel's entrance runs on across the swap; a jump remounts
   // them with the plain entrance (#29).
@@ -157,6 +159,8 @@ function AppContent() {
     jumpTo(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }, [jumpTo]);
 
+  const openDateSheet = useCallback(() => setDateSheetVisible(true), []);
+
   const openDay = useCallback((y: number, m: number, d: number) => {
     jumpTo(y, m, d);
     changeTab('daily');
@@ -182,6 +186,7 @@ function AppContent() {
             onNextMonth={handleNextMonth}
             onSelectDay={setSelectedDay}
             onGoToday={handleGoToday}
+            onPickDate={openDateSheet}
           />
         ) : activeTab === 'finder' ? (
           <AuspiciousFinderScreen search={auspiciousSearch} onSelectDate={openDay} />
@@ -196,6 +201,7 @@ function AppContent() {
             onPrevDay={handlePrevDay}
             onNextDay={handleNextDay}
             onGoToday={handleGoToday}
+            onPickDate={openDateSheet}
           />
         )}
         </View>
@@ -205,6 +211,15 @@ function AppContent() {
         visible={settingsVisible}
         onClose={() => setSettingsVisible(false)}
         onOpenDeityList={() => setDeityListVisible(true)}
+      />
+      <DateJumpSheet
+        visible={dateSheetVisible}
+        date={{ year, month, day: selectedDay }}
+        onClose={() => setDateSheetVisible(false)}
+        onJump={(d) => {
+          setDateSheetVisible(false);
+          jumpTo(d.year, d.month, d.day);
+        }}
       />
       <DeityListModal
         visible={deityListVisible}

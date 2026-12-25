@@ -23,6 +23,8 @@ interface DailyDetailScreenProps {
   onPrevDay: () => void;
   onNextDay: () => void;
   onGoToday: () => void;
+  /** Opens the date sheet. */
+  onPickDate: () => void;
 }
 
 const noop = () => {};
@@ -47,7 +49,10 @@ function utcDay({ year, month, day }: YearMonthDay) {
  * (#29): panels are keyed by date and placed by a slot (days from the date the
  * screen mounted with), so the incoming panel stays mounted across the swap.
  */
-export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGoToday }: DailyDetailScreenProps) {
+export function DailyDetailScreen({
+  year, month, day,
+  onPrevDay, onNextDay, onGoToday, onPickDate,
+}: DailyDetailScreenProps) {
   const { colors } = useTheme();
   const [anchor] = useState(() => utcDay({ year, month, day }));
   const slot = Math.round(utcDay({ year, month, day }) - anchor);
@@ -76,6 +81,7 @@ export function DailyDetailScreen({ year, month, day, onPrevDay, onNextDay, onGo
         onPrev={isCenter ? triggerPrev : noop}
         onNext={isCenter ? triggerNext : noop}
         onGoToday={onGoToday}
+        onPickDate={onPickDate}
       />
     );
   };
@@ -104,11 +110,12 @@ interface DayPanelProps {
   onPrev: () => void;
   onNext: () => void;
   onGoToday: () => void;
+  onPickDate: () => void;
 }
 
 function DayPanel({
   date, slot, isCenter, x, commit, width, heldMoonPhase,
-  onPrev, onNext, onGoToday,
+  onPrev, onNext, onGoToday, onPickDate,
 }: DayPanelProps) {
   const { year: y, month: m, day: d } = date;
   const dayData = useMemo(() => getDayData(y, m, d), [y, m, d]);
@@ -123,7 +130,8 @@ function DayPanel({
   }, [isCenter]);
 
   const { style } = useTheme();
-  const steps = {
+  const header = {
+    onPressTitle: onPickDate,
     prev: { onPress: onPrev, label: '前一日' },
     next: { onPress: onNext, label: '後一日' },
     swipeHint: isCenter,
@@ -138,9 +146,9 @@ function DayPanel({
   return (
     <SwipePanel x={x} commit={commit} slot={slot} width={width} active={isCenter}>
       {style === 'simple' ? (
-        <SimpleHeader title={getChineseDayTitle(m, d, dayData.solar.weekDay)} {...steps} />
+        <SimpleHeader title={getChineseDayTitle(m, d, dayData.solar.weekDay)} {...header} />
       ) : (
-        <AlmanacBand title={MONTHS[m - 1]} left={`${dayData.ganzhi.year}年`} right={String(y)} {...steps} />
+        <AlmanacBand title={MONTHS[m - 1]} left={`${dayData.ganzhi.year}年`} right={String(y)} {...header} />
       )}
       <RiseIn style={styles.scrollView} animate={isCenter}>
         <ScrollView

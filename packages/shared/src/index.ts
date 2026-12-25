@@ -9,6 +9,19 @@ export {
   type ShichenSlot,
 } from './lunar/index';
 export { getLunarReminders, type LunarReminder } from './lunar/reminders';
+export {
+  toLunarDate,
+  toSolarDate,
+  getLunarYearName,
+  getLunarDayName,
+  getLunarMonths,
+  getSolarMonthDays,
+  clampLunarDate,
+  clampSolarDate,
+  formatLunarDate,
+  type CalendarDate,
+  type LunarMonthInfo,
+} from './lunar/convert';
 
 // Data
 export {
