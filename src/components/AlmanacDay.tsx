@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { Fonts, Typography } from '../constants/typography';
 import { Spacing } from '../constants/spacing';
-import { Press } from '../constants/motion';
 import { almanacColumns } from '../utils/almanacColumns';
 import { findUpcomingDeity, type DayData } from '../utils/lunar';
 import { meaningsFor, type ActivityMeaning } from '../data/activityMeanings';
@@ -15,8 +14,7 @@ import { DeityCard, UpcomingDeity } from './DeityCard';
 import { FloatingMoon } from './FloatingMoon';
 import { GlossarySheet, type GlossaryTermId } from './GlossarySheet';
 import { Moon } from './Moon';
-import { PressableScale } from './PressableScale';
-import { FRAME, RuledCell, RuledRow, RuledTable } from './Ruled';
+import { CellButton, FRAME, RuledCell, RuledRow, RuledTable } from './Ruled';
 import { SEAL_SIZE, Seal } from './Seal';
 import { ShichenSheet } from './ShichenSheet';
 import { TodayStamp } from './TodayStamp';
@@ -58,11 +56,10 @@ function YiJiCell({ kind, items, maxColumns, last, onPress }: {
 
   return (
     <View style={[styles.yijiCell, !last && { borderRightWidth: 1, borderRightColor: colors.rule }]}>
-      <PressableScale
-        scaleTo={Press.card}
+      <CellButton
         onPress={onPress}
         style={styles.yijiBody}
-        accessibilityRole="button"
+        corner={colors.primary}
         accessibilityLabel={`${name}：${items.join('、') || '無'}`}
         accessibilityHint="查看說明"
       >
@@ -81,14 +78,17 @@ function YiJiCell({ kind, items, maxColumns, last, onPress }: {
             </View>
           ))}
         </View>
-      </PressableScale>
+      </CellButton>
     </View>
   );
 }
 
 type SheetId = GlossaryTermId | 'shichen';
 
-/** The day page: solar day, lunar date and moon over the full almanac table. Every cell opens its details. */
+/**
+ * The day page: solar day, lunar date and moon over the full almanac table. Every cell opens its
+ * details; a folded corner marks the end of each group that shares a sheet.
+ */
 export function AlmanacDay({
   day,
   onGoToday,
@@ -181,15 +181,14 @@ export function AlmanacDay({
           <RuledCell label="五行" value={day.nayin} onPress={() => open('tongshu')} />
           <RuledCell label="沖" value={day.clash.zodiac} onPress={() => open('tongshu')} />
           <RuledCell label="煞" value={day.clash.sha} onPress={() => open('tongshu')} />
-          <RuledCell label="宿" value={day.xingxiu} onPress={() => open('tongshu')} last />
+          <RuledCell label="宿" value={day.xingxiu} onPress={() => open('tongshu')} corner={colors.primary} last />
         </RuledRow>
 
         <RuledRow style={styles.row}>
-          <PressableScale
-            scaleTo={Press.card}
+          <CellButton
             onPress={() => open('shichen')}
             style={styles.hours}
-            accessibilityRole="button"
+            corner={shichen[shichen.length - 1].luck === '吉' ? colors.onStamp : colors.primary}
             accessibilityLabel={`吉時：${luckyNames}`}
             accessibilityHint="查看十二時辰"
           >
@@ -213,32 +212,34 @@ export function AlmanacDay({
                 </View>
               );
             })}
-          </PressableScale>
+          </CellButton>
         </RuledRow>
 
         <RuledRow style={styles.row}>
           <RuledCell label="財神" value={directions.財神} onPress={() => open('fangwei')} />
           <RuledCell label="喜神" value={directions.喜神} onPress={() => open('fangwei')} />
-          <RuledCell label="福神" value={directions.福神} onPress={() => open('fangwei')} last />
+          <RuledCell label="福神" value={directions.福神} onPress={() => open('fangwei')} corner={colors.primary} last />
         </RuledRow>
 
         <RuledRow style={styles.row}>
           {day.jieqi ? (
-            <RuledCell label="今日節氣" value={day.jieqi} onPress={() => open('jieqi')} />
+            <RuledCell label="今日節氣" value={day.jieqi} onPress={() => open('jieqi')} corner={colors.primary} />
           ) : (
             <RuledCell
               label="下個節氣"
               value={day.nextJieqi ? `${day.nextJieqi.name} ${day.nextJieqi.date}` : '—'}
               onPress={() => open('jieqi')}
+              corner={colors.primary}
             />
           )}
           {todayEvents ? (
-            <RuledCell label="今日節慶" value={todayEvents} onPress={() => open('shendan')} last />
+            <RuledCell label="今日節慶" value={todayEvents} onPress={() => open('shendan')} corner={colors.primary} last />
           ) : (
             <RuledCell
               label="下個神誕"
               value={upcoming ? `${upcoming.day.deity!.deity} ${upcoming.day.solar.month}月${upcoming.day.solar.day}日` : '—'}
               onPress={() => open('shendan')}
+              corner={colors.primary}
               last
             />
           )}
