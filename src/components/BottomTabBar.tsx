@@ -42,17 +42,20 @@ export function BottomTabBar({ active, onChange }: Props) {
             onPress={() => onChange(key)}
             style={styles.tab}
             accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            aria-selected={selected}
             accessibilityLabel={name}
           >
-            <Text
-              style={[
-                styles.label,
-                { color: selected ? colors.primary : colors.muted, fontFamily: selected ? Fonts.black : Fonts.bold },
-              ]}
-            >
-              {label}
-            </Text>
+            {/* The selected tab is a seal, so it stands out without relying on colour (#63). */}
+            <View style={[styles.seal, selected && { backgroundColor: colors.stamp }]}>
+              <Text
+                style={[
+                  styles.label,
+                  { color: selected ? colors.onStamp : colors.muted, fontFamily: selected ? Fonts.black : Fonts.bold },
+                ]}
+              >
+                {label}
+              </Text>
+            </View>
           </PressableScale>
         );
       })}
@@ -71,8 +74,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  seal: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
   label: {
     fontSize: 20,
     lineHeight: 30,
+    includeFontPadding: false,
   },
 });
