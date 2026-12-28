@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -225,10 +226,18 @@ export function AnimatedSheet({
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={dismissible ? onClose : () => {}}
     >
       {/* Modal content is a separate native root, so gestures need their own root view. */}
-      <GestureHandlerRootView style={styles.root}>
+      <GestureHandlerRootView
+        style={[
+          styles.root,
+          // Android first lays the Modal out without the system bars' height, so a
+          // sheet anchored to the bottom would start too high (issue #84).
+          Platform.OS === 'android' && { minHeight: windowHeight },
+        ]}
+      >
         <Animated.View style={[styles.scrim, { backgroundColor: colors.overlay }, scrimStyle]}>
           <Pressable
             style={StyleSheet.absoluteFill}
